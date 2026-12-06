@@ -3,22 +3,6 @@
 
 <head>
   <meta charset="UTF-8">
-  <!-- Yandex.Metrika counter -->
-  <script type="text/javascript">
-    (function (m, e, t, r, i, k, a) {
-      m[i] = m[i] || function () { (m[i].a = m[i].a || []).push(arguments) };
-      m[i].l = 1 * new Date(); k = e.createElement(t), a = e.getElementsByTagName(t)[0], k.async = 1, k.src = r, a.parentNode.insertBefore(k, a)
-    })
-      (window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");
-
-    ym(113790002, "init", {
-      clickmap: true,
-      trackLinks: true,
-      accurateTrackBounce: true,
-      webvisor: true
-    });
-  </script>
-  <!-- /Yandex.Metrika counter -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Рассчитайте ориентировочную суточную норму корма для взрослой собаки по весу, активности и калорийности. Бесплатный калькулятор в граммах." />
   
@@ -60,11 +44,10 @@
   }
 }
   </script>
+  <link rel="stylesheet" href="/analytics-consent.css">
+  <script defer src="/analytics-consent.js"></script>
 </head>
 <body>
-  <noscript>
-    <div><img src="https://mc.yandex.ru/watch/113790002" style="position:absolute; left:-9999px;" alt="" /></div>
-  </noscript>
   <div class="wrapper">
     <main class="page calc-page">
 
@@ -104,19 +87,19 @@
                 <legend class="calc-step__legend">Сколько весит собака?</legend>
                 <label class="calc-field">
                   <span class="calc-field__label">Вес, кг</span>
-                  <input id="weight" name="weight" type="text" inputmode="decimal" autocomplete="off" placeholder="например, 8 или 8,5" aria-describedby="weightErr">
+                  <input class="ym-disable-keys" id="weight" name="weight" type="text" inputmode="decimal" autocomplete="off" placeholder="например, 8 или 8,5" aria-describedby="weightErr">
                 </label>
                 <p class="calc-error" id="weightErr" role="alert"></p>
 
                 <p class="calc-field__label">Возраст</p>
                 <div class="calc-options" role="radiogroup" aria-label="Возраст собаки">
-                  <label class="calc-option"><input type="radio" name="age" value="adult" checked><span>1–7 лет</span></label>
-                  <label class="calc-option"><input type="radio" name="age" value="senior"><span>8 лет и старше</span></label>
-                  <label class="calc-option"><input type="radio" name="age" value="young"><span>Младше 1 года</span></label>
+                  <label class="calc-option"><input class="ym-disable-keys" type="radio" name="age" value="adult" checked><span>1–7 лет</span></label>
+                  <label class="calc-option"><input class="ym-disable-keys" type="radio" name="age" value="senior"><span>8 лет и старше</span></label>
+                  <label class="calc-option"><input class="ym-disable-keys" type="radio" name="age" value="young"><span>Младше 1 года</span></label>
                 </div>
                 <p class="calc-error" id="ageErr" role="alert"></p>
 
-                <label class="calc-check"><input type="checkbox" name="unsuitable"> <span>Собака беременна, кормящая или болеет</span></label>
+                <label class="calc-check"><input class="ym-disable-keys" type="checkbox" name="unsuitable"> <span>Собака беременна, кормящая или болеет</span></label>
 
                 <div class="calc-actions">
                   <button type="button" class="calc-btn calc-btn--primary" data-next>Далее</button>
@@ -126,9 +109,9 @@
               <fieldset class="calc-step" data-step="2">
                 <legend class="calc-step__legend">Насколько активна собака?</legend>
                 <div class="calc-options calc-options--stack" role="radiogroup" aria-label="Активность">
-                  <label class="calc-option"><input type="radio" name="activity" value="calm"><span><b>Спокойная</b> — короткие прогулки, в основном лежит</span></label>
-                  <label class="calc-option"><input type="radio" name="activity" value="normal" checked><span><b>Обычная</b> — 1–2 прогулки в день</span></label>
-                  <label class="calc-option"><input type="radio" name="activity" value="active"><span><b>Активная</b> — долгие прогулки, игры, бег</span></label>
+                  <label class="calc-option"><input class="ym-disable-keys" type="radio" name="activity" value="calm"><span><b>Спокойная</b> — короткие прогулки, в основном лежит</span></label>
+                  <label class="calc-option"><input class="ym-disable-keys" type="radio" name="activity" value="normal" checked><span><b>Обычная</b> — 1–2 прогулки в день</span></label>
+                  <label class="calc-option"><input class="ym-disable-keys" type="radio" name="activity" value="active"><span><b>Активная</b> — долгие прогулки, игры, бег</span></label>
                 </div>
                 <div class="calc-actions">
                   <button type="button" class="calc-btn calc-btn--ghost" data-back>Назад</button>
@@ -140,7 +123,7 @@
                 <legend class="calc-step__legend">Какой корм даёте?</legend>
                 <label class="calc-field">
                   <span class="calc-field__label">Калорийность, ккал на 100 г</span>
-                  <input id="kcal" name="kcal" type="text" inputmode="decimal" autocomplete="off" placeholder="например, 360" aria-describedby="kcalErr">
+                  <input class="ym-disable-keys" id="kcal" name="kcal" type="text" inputmode="decimal" autocomplete="off" placeholder="например, 360" aria-describedby="kcalErr">
                 </label>
                 <p class="calc-hint">Обычно написано на упаковке: сухой корм около 300–400 ккал на 100 г, влажный — 70–150.</p>
                 <p class="calc-error" id="kcalErr" role="alert"></p>
@@ -193,8 +176,8 @@
           </div>
           <div class="stay-calc-card">
             <div class="stay-calc-fields">
-              <label class="calc-field"><span class="calc-field__label">Суточная порция, г</span><input id="stayDaily" type="text" inputmode="decimal" value="180" autocomplete="off" aria-describedby="stayDailyHint"><small id="stayDailyHint">Используйте норму, которую ест ваша собака.</small></label>
-              <label class="calc-field"><span class="calc-field__label">Длительность, дней</span><input id="stayDays" type="number" min="1" max="90" step="1" value="7"></label>
+              <label class="calc-field"><span class="calc-field__label">Суточная порция, г</span><input class="ym-disable-keys" id="stayDaily" type="text" inputmode="decimal" value="180" autocomplete="off" aria-describedby="stayDailyHint"><small id="stayDailyHint">Используйте норму, которую ест ваша собака.</small></label>
+              <label class="calc-field"><span class="calc-field__label">Длительность, дней</span><input class="ym-disable-keys" id="stayDays" type="number" min="1" max="90" step="1" value="7"></label>
               <label class="calc-field"><span class="calc-field__label">Запас на форс-мажор</span><select id="stayReserve"><option value="0">Без запаса</option><option value="5">5%</option><option value="10" selected>10% — рекомендуемый ориентир</option><option value="15">15%</option><option value="20">20%</option></select></label>
               <label class="calc-field"><span class="calc-field__label">Кормлений в день</span><select id="stayMeals"><option value="1">1 кормление</option><option value="2" selected>2 кормления</option><option value="3">3 кормления</option><option value="4">4 кормления</option></select></label>
               <p class="stay-calc-error" id="stayError" role="alert" hidden>Укажите суточную порцию от 1 до 10 000 г и срок передержки от 1 до 90 дней.</p>
@@ -244,6 +227,7 @@
         <div class="container calc-footer__inner">
           <a href="/" class="calc-top__brand">Алла <span>· ДачаДог</span></a>
           <p>Передержка собак на даче и в Москве. <a href="/#price">Цены и условия передержки</a></p>
+          <div><p><a href="/privacy/">Политика конфиденциальности</a></p><button class="analytics-settings" type="button" data-analytics-settings hidden>Настройки аналитики</button></div>
         </div>
       </footer>
 
