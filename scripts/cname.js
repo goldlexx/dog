@@ -13,10 +13,15 @@ fs.writeFileSync(path.join(dir, 'google0189880190f5cf63.html'),
   'google-site-verification: google0189880190f5cf63.html');
 const sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
   '  <url>\n    <loc>https://dachadog.ru/</loc>\n  </url>\n' +
-  '  <url>\n    <loc>https://dachadog.ru/tools/food-calculator/</loc>\n  </url>\n</urlset>\n';
+  '  <url>\n    <loc>https://dachadog.ru/tools/food-calculator/</loc>\n  </url>\n  <url>\n    <loc>https://dachadog.ru/privacy/</loc>\n  </url>\n</urlset>\n';
 fs.writeFileSync(path.join(dir, 'sitemap.xml'), sitemap);
 fs.copyFileSync(path.join(__dirname, 'og-cover.jpg'), path.join(dir, 'og-cover.jpg'));
 fs.copyFileSync(path.join(__dirname, '..', 'src', 'img', 'ico', 'dogIco.ico'), path.join(dir, 'favicon.ico'));
 fs.copyFileSync(path.join(__dirname, '..', 'src', '404.html'), path.join(dir, '404.html'));
+fs.mkdirSync(path.join(dir, 'privacy'), { recursive: true });
+fs.copyFileSync(path.join(__dirname, '..', 'src', 'privacy.html'), path.join(dir, 'privacy', 'index.html'));
+for (const name of ['analytics-consent.js', 'analytics-consent.css']) {
+  fs.copyFileSync(path.join(__dirname, '..', 'src', name), path.join(dir, name));
+}
 fs.writeFileSync(path.join(dir, 'robots.txt'), 'User-agent: *\nAllow: /\n\nSitemap: https://dachadog.ru/sitemap.xml\n');
 console.log('CNAME, verification files, sitemap.xml, og-cover.jpg, favicon.ico, 404.html and robots.txt written to dist');
