@@ -2,6 +2,7 @@
 <html lang="ru">
 
 <head>
+  <meta charset="UTF-8">
   <!-- Yandex.Metrika counter -->
   <script type="text/javascript">
     (function (m, e, t, r, i, k, a) {
@@ -17,19 +18,19 @@
       webvisor: true
     });
   </script>
-  <noscript>
-    <div><img src="https://mc.yandex.ru/watch/113790002" style="position:absolute; left:-9999px;" alt="" /></div>
-  </noscript>
   <!-- /Yandex.Metrika counter -->
-  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Рассчитайте ориентировочную суточную норму корма для взрослой собаки по весу, активности и калорийности. Бесплатный калькулятор в граммах." />
   
 
   <title>Калькулятор корма для собак — суточная норма в граммах | ДачаДог</title>
-  <meta property="og:title" content="Калькулятор корма для собак — ДачаДог" />
+  <meta property="og:title" content="Калькулятор корма для собак — суточная норма в граммах | ДачаДог" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="ru_RU" />
+  <meta property="og:site_name" content="ДачаДог" />
+  <meta name="twitter:card" content="summary_large_image" />
   <meta property="og:description" content="Оцените суточную норму корма для взрослой собаки по весу, активности и калорийности. Результат ориентировочный." />
-  <link rel="icon" href="<%=require('./img/logo.png')%>" />
+  <link rel="icon" href="/favicon.ico" type="image/x-icon" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
@@ -41,8 +42,29 @@
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Это точная норма кормления?","acceptedAnswer":{"@type":"Answer","text":"Нет. Это ориентир по стандартной формуле. Точную норму подбирает ветеринар с учётом здоровья собаки."}},{"@type":"Question","name":"Почему калькулятор не считает для щенков и больных собак?","acceptedAnswer":{"@type":"Answer","text":"Для щенков, беременных, кормящих и больных собак потребность в энергии отличается, и расчёт без ветеринара может навредить."}},{"@type":"Question","name":"Как узнать калорийность корма на упаковке?","acceptedAnswer":{"@type":"Answer","text":"Найдите энергетическую ценность. Если указано значение в ккал/кг, разделите его на 10, чтобы получить ккал/100 г. Если производитель указывает только другую единицу или не приводит калорийность, не подставляйте догадку — уточните значение у производителя."}},{"@type":"Question","name":"Можно ли рассчитать смешанное кормление — сухой и влажный корм?","acceptedAnswer":{"@type":"Answer","text":"Текущая форма рассчитывает граммы одного корма с одной калорийностью. При смешанном кормлении учитывайте энергию каждого продукта отдельно; не вводите усреднённое значение наугад."}},{"@type":"Question","name":"Нужно ли учитывать лакомства?","acceptedAnswer":{"@type":"Answer","text":"Да. Лакомства тоже входят в общую энергию рациона. Если собака набирает или должна снижать вес, обсудите рацион и лакомства с ветеринаром."}},{"@type":"Question","name":"Почему расчёт отличается от рекомендации производителя?","acceptedAnswer":{"@type":"Answer","text":"Производители могут использовать разные исходные допущения. Реальная потребность зависит от активности, кондиции тела, возраста и индивидуальных особенностей. Оценивайте динамику веса и уточняйте норму у ветеринара."}},{"@type":"Question","name":"Сколько корма взять на несколько дней передержки?","acceptedAnswer":{"@type":"Answer","text":"Укажите привычную суточную порцию и длительность в блоке «Сколько корма взять на весь срок?» выше. Если собаке назначен специальный рацион, подготовьте корм по схеме ветеринара."}}]}</script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "@id": "https://dachadog.ru/tools/food-calculator/#application",
+  "name": "Калькулятор корма для собак",
+  "url": "https://dachadog.ru/tools/food-calculator/",
+  "description": "Бесплатный расчёт ориентировочной суточной порции корма для взрослой здоровой собаки по весу, активности и калорийности, а также количества корма на срок передержки.",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Любая ОС с современным браузером",
+  "inLanguage": "ru",
+  "offers": {
+    "@type": "Offer",
+    "price": 0,
+    "priceCurrency": "RUB"
+  }
+}
+  </script>
 </head>
 <body>
+  <noscript>
+    <div><img src="https://mc.yandex.ru/watch/113790002" style="position:absolute; left:-9999px;" alt="" /></div>
+  </noscript>
   <div class="wrapper">
     <main class="page calc-page">
 
@@ -57,12 +79,15 @@
         <div class="container calc-hero__inner">
           <div class="calc-hero__text">
             <p class="calc-kicker">Калькулятор корма</p>
-            <h1 class="calc-title">Сколько корма нужно вашей собаке?</h1>
+            <h1 class="calc-title">Калькулятор корма для собак</h1>
             <p class="calc-lead">Три простых вопроса — и ориентир по суточной норме. Для точного рациона покажите расчёт ветеринару.</p>
             <a class="calc-cta" href="#calculator">Рассчитать порцию</a>
           </div>
           <div class="calc-hero__photo">
-            <img src="<%=require('./img/calc/kitchen.webp')%>" alt="Собака сидит у миски с кормом на кухне" width="1200" height="670" fetchpriority="high">
+            <img src="<%=require('./img/calc/kitchen.webp')%>"
+              srcset="<%=require('./img/calc/kitchen-744.webp')%> 744w, <%=require('./img/calc/kitchen.webp')%> 1200w"
+              sizes="(max-width: 560px) calc(100vw - 40px), 1200px"
+              alt="Собака сидит у миски с кормом на кухне" width="1200" height="670" fetchpriority="high">
           </div>
         </div>
       </section>
@@ -221,7 +246,8 @@
       <footer class="calc-footer">
         <div class="container calc-footer__inner">
           <a href="/" class="calc-top__brand">Алла <span>· ДачаДог</span></a>
-          <p>Передержка собак на даче и в Москве. <a href="/#price">Цены и условия</a></p>
+          <div><p>Передержка собак на даче и в Москве. <a href="/#price">Цены и условия передержки</a></p>
+          <p style="font-size:12px;line-height:1.4;margin-top:8px"><a href="/privacy/" style="color:inherit;text-decoration:underline;text-underline-offset:2px">Политика конфиденциальности</a></p></div>
         </div>
       </footer>
 
