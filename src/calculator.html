@@ -84,7 +84,10 @@
             <a class="calc-cta" href="#calculator">Рассчитать порцию</a>
           </div>
           <div class="calc-hero__photo">
-            <img src="<%=require('./img/calc/kitchen.webp')%>" alt="Собака сидит у миски с кормом на кухне" width="1200" height="670" fetchpriority="high">
+            <img src="<%=require('./img/calc/kitchen.webp')%>"
+              srcset="<%=require('./img/calc/kitchen-744.webp')%> 744w, <%=require('./img/calc/kitchen.webp')%> 1200w"
+              sizes="(max-width: 560px) calc(100vw - 40px), 1200px"
+              alt="Собака сидит у миски с кормом на кухне" width="1200" height="670" fetchpriority="high">
           </div>
         </div>
       </section>
