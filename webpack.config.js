@@ -52,6 +52,11 @@ module.exports = {
       chunks: ['main'],
     }),
     new HtmlWebpackPlugin({
+      template: './src/moscow.html',
+      filename: 'perederzhka-sobak-v-moskve/index.html',
+      chunks: ['main'],
+    }),
+    new HtmlWebpackPlugin({
       template: './src/calculator.html',
       filename: 'tools/food-calculator/index.html',
       chunks: ['calculator'],

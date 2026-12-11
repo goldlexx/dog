@@ -13,6 +13,7 @@ fs.writeFileSync(path.join(dir, 'google0189880190f5cf63.html'),
   'google-site-verification: google0189880190f5cf63.html');
 const sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
   '  <url>\n    <loc>https://dachadog.ru/</loc>\n  </url>\n' +
+  '  <url>\n    <loc>https://dachadog.ru/perederzhka-sobak-v-moskve/</loc>\n  </url>\n' +
   '  <url>\n    <loc>https://dachadog.ru/tools/food-calculator/</loc>\n  </url>\n  <url>\n    <loc>https://dachadog.ru/privacy/</loc>\n  </url>\n</urlset>\n';
 fs.writeFileSync(path.join(dir, 'sitemap.xml'), sitemap);
 fs.copyFileSync(path.join(__dirname, 'og-cover.jpg'), path.join(dir, 'og-cover.jpg'));
