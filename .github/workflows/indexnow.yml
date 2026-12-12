@@ -1,0 +1,66 @@
+name: IndexNow notification
+
+on:
+  deployment_status:
+  workflow_dispatch:
+    inputs:
+      urls:
+        description: Comma-separated URLs to submit (optional; defaults to changed URLs in latest gh-pages deploy)
+        required: false
+        default: ''
+      dry_run:
+        description: Dry run without sending POST request
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  notify:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.deployment.environment == 'github-pages' &&
+      github.event.deployment_status.state == 'success')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Fetch gh-pages deployment history
+        env:
+          DEPLOY_SHA: ${{ github.event.deployment.sha }}
+        run: |
+          git fetch --no-tags origin gh-pages --depth=5
+          if [ -n "$DEPLOY_SHA" ]; then
+            if ! git cat-file -e "${DEPLOY_SHA}^{commit}" 2>/dev/null || ! git cat-file -e "${DEPLOY_SHA}~1^{commit}" 2>/dev/null; then
+              git fetch --no-tags origin gh-pages
+            fi
+          fi
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Submit changed URLs to IndexNow
+        env:
+          DEPLOY_SHA: ${{ github.event.deployment.sha }}
+          INPUT_URLS: ${{ inputs.urls }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
+        run: |
+          ARGS=()
+          if [ -n "$INPUT_URLS" ]; then
+            ARGS+=(--urls "$INPUT_URLS")
+          elif [ -n "$DEPLOY_SHA" ]; then
+            ARGS+=(--ref "$DEPLOY_SHA")
+          else
+            ARGS+=(--ref origin/gh-pages)
+          fi
+          if [ "$INPUT_DRY_RUN" = "true" ]; then
+            ARGS+=(--dry-run)
+          fi
+          node scripts/indexnow.js "${ARGS[@]}"

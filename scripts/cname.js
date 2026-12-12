@@ -2,6 +2,7 @@
 // so GitHub Pages keeps dachadog.ru and the site can be verified after every deploy.
 const fs = require('fs');
 const path = require('path');
+const indexNowConfig = require('./indexnow.config.json');
 const dir = path.join(__dirname, '..', 'dist');
 fs.mkdirSync(dir, { recursive: true });
 fs.writeFileSync(path.join(dir, 'CNAME'), 'dachadog.ru\n');
@@ -21,4 +22,5 @@ fs.copyFileSync(path.join(__dirname, '..', 'src', '404.html'), path.join(dir, '4
 fs.mkdirSync(path.join(dir, 'privacy'), { recursive: true });
 fs.copyFileSync(path.join(__dirname, '..', 'src', 'privacy.html'), path.join(dir, 'privacy', 'index.html'));
 fs.writeFileSync(path.join(dir, 'robots.txt'), 'User-agent: *\nAllow: /\n\nSitemap: https://dachadog.ru/sitemap.xml\n');
-console.log('CNAME, verification files, sitemap.xml, og-cover.jpg, favicon.ico, 404.html and robots.txt written to dist');
+fs.writeFileSync(path.join(dir, `${indexNowConfig.key}.txt`), indexNowConfig.key, 'utf8');
+console.log(`CNAME, verification files, ${indexNowConfig.key}.txt, sitemap.xml, og-cover.jpg, favicon.ico, 404.html and robots.txt written to dist`);
