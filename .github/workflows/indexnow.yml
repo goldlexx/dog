@@ -1,7 +1,7 @@
 name: IndexNow notification
 
 on:
-  deployment_status:
+  page_build:
   workflow_dispatch:
     inputs:
       urls:
@@ -16,13 +16,13 @@ on:
 
 permissions:
   contents: read
+  deployments: read
 
 jobs:
   notify:
     if: >-
       github.event_name == 'workflow_dispatch' ||
-      (github.event.deployment.environment == 'github-pages' &&
-      github.event.deployment_status.state == 'success')
+      github.event.build.status == 'built'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout main
@@ -32,14 +32,39 @@ jobs:
 
       - name: Fetch gh-pages deployment history
         env:
-          DEPLOY_SHA: ${{ github.event.deployment.sha }}
+          BUILD_SHA: ${{ github.event.build.commit }}
         run: |
           git fetch --no-tags origin gh-pages --depth=5
-          if [ -n "$DEPLOY_SHA" ]; then
-            if ! git cat-file -e "${DEPLOY_SHA}^{commit}" 2>/dev/null || ! git cat-file -e "${DEPLOY_SHA}~1^{commit}" 2>/dev/null; then
+          if [ -n "$BUILD_SHA" ]; then
+            if ! git cat-file -e "${BUILD_SHA}^{commit}" 2>/dev/null || ! git cat-file -e "${BUILD_SHA}~1^{commit}" 2>/dev/null; then
               git fetch --no-tags origin gh-pages
             fi
           fi
+
+      - name: Wait for GitHub Pages deployment to finish
+        if: github.event_name == 'page_build' && github.event.build.commit != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BUILD_SHA: ${{ github.event.build.commit }}
+          REPO: ${{ github.repository }}
+        run: |
+          for i in $(seq 1 18); do
+            DEP_ID=$(gh api "repos/${REPO}/deployments?sha=${BUILD_SHA}&environment=github-pages&per_page=1" --jq '.[0].id // empty')
+            if [ -n "$DEP_ID" ]; then
+              STATE=$(gh api "repos/${REPO}/deployments/${DEP_ID}/statuses?per_page=1" --jq '.[0].state // empty')
+              echo "Attempt $i: deployment $DEP_ID state=$STATE"
+              if [ "$STATE" = "success" ]; then
+                exit 0
+              elif [ "$STATE" = "failure" ] || [ "$STATE" = "error" ]; then
+                echo "GitHub Pages deployment failed with state=$STATE"
+                exit 1
+              fi
+            else
+              echo "Attempt $i: waiting for deployment record for $BUILD_SHA..."
+            fi
+            sleep 5
+          done
+          echo "Proceeding after deployment wait window."
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -48,15 +73,15 @@ jobs:
 
       - name: Submit changed URLs to IndexNow
         env:
-          DEPLOY_SHA: ${{ github.event.deployment.sha }}
+          BUILD_SHA: ${{ github.event.build.commit }}
           INPUT_URLS: ${{ inputs.urls }}
           INPUT_DRY_RUN: ${{ inputs.dry_run }}
         run: |
           ARGS=()
           if [ -n "$INPUT_URLS" ]; then
             ARGS+=(--urls "$INPUT_URLS")
-          elif [ -n "$DEPLOY_SHA" ]; then
-            ARGS+=(--ref "$DEPLOY_SHA")
+          elif [ -n "$BUILD_SHA" ]; then
+            ARGS+=(--ref "$BUILD_SHA")
           else
             ARGS+=(--ref origin/gh-pages)
           fi
