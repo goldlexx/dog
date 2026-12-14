@@ -18,9 +18,9 @@ for(const file of jsFiles){
   try{parser.parse(fs.readFileSync(file,'utf8'),{sourceType:'unambiguous'});}
   catch(error){errors++;console.error('JS syntax error '+path.relative(root,file)+':'+(error.loc?.line??0)+' — '+error.message);}
 }
-const cssFiles=fs.readdirSync(path.join(root,'src/css')).filter(file=>file.endsWith('.css'));
+const cssFiles=[...fs.readdirSync(path.join(root,'src/css')).filter(file=>file.endsWith('.css')).map(file=>path.join('src/css',file)),'src/privacy.css','src/404.css'];
 for(const name of cssFiles){
-  const file=path.join(root,'src/css',name);
+  const file=path.join(root,name);
   try{postcss.parse(fs.readFileSync(file,'utf8'),{from:file});}
   catch(error){errors++;console.error('CSS syntax error '+name+':'+(error.line??0)+' — '+error.reason);}
 }

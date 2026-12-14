@@ -32,7 +32,7 @@ export default [
     rules: sharedRules
   },
   {
-    files: ['scripts/**/*.{js,mjs}', 'tests/**/*.mjs', '*.js'],
+    files: ['scripts/**/*.{js,mjs}', 'tests/**/*.mjs', '*.{js,mjs}'],
     languageOptions: { ecmaVersion: 'latest', sourceType: 'module', globals: nodeGlobals },
     rules: sharedRules
   }
