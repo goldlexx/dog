@@ -1,7 +1,6 @@
 'use strict';
 
 const { execFileSync } = require('child_process');
-const path = require('path');
 const config = require('./indexnow.config.json');
 
 const IGNORED_HTML_RE = /^(404\.html|yandex_[0-9a-f]+\.html|google[0-9a-f]+\.html)$/i;

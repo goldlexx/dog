@@ -10,7 +10,7 @@ const browserGlobals = Object.fromEntries([
 const nodeGlobals = Object.fromEntries([
   'require','module','__dirname','__filename','process','Buffer','console','global',
   'setTimeout','clearTimeout','setInterval','clearInterval','setImmediate','clearImmediate',
-  'fetch','AbortSignal','WebSocket'
+  'fetch','AbortSignal','WebSocket','URL','URLSearchParams'
 ].map((name) => [name, 'readonly']));
 
 const sharedRules = {

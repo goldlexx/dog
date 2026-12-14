@@ -15,9 +15,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Set up Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22.22.3'
           cache: npm
@@ -38,15 +38,15 @@ jobs:
       - name: Check built pages, links and assets
         run: npm run check:site
       - name: Set up Chrome
-        uses: browser-actions/setup-chrome@c785b87e244131f27c9f19c1a33e2ead956ab7ce # v1.7.3
+        uses: browser-actions/setup-chrome@48ad923757ca74d66703209fe939badbdf80f2f4 # v2.2.0
         id: chrome
         with:
           chrome-version: stable
       - name: Download pinned axe-core
         run: |
-          npm pack axe-core@4.10.3 --ignore-scripts --pack-destination "$RUNNER_TEMP"
+          npm pack axe-core@4.14.1 --ignore-scripts --pack-destination "$RUNNER_TEMP"
           mkdir -p "$RUNNER_TEMP/axe-core"
-          tar -xzf "$RUNNER_TEMP/axe-core-4.10.3.tgz" -C "$RUNNER_TEMP/axe-core"
+          tar -xzf "$RUNNER_TEMP/axe-core-4.14.1.tgz" -C "$RUNNER_TEMP/axe-core"
       - name: Run browser and WCAG smoke tests
         env:
           CHROME_BIN: ${{ steps.chrome.outputs.chrome-path }}

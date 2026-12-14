@@ -13,8 +13,8 @@
     "check:site": "node scripts/check-site.js",
     "test:browser": "node scripts/browser-smoke.mjs",
     "check": "npm run lint && npm test && npm run build && npm run check:site",
-    "lint:eslint": "npx --yes --package eslint@9.39.1 eslint --config eslint.config.mjs \"src/**/*.{js,mjs}\" \"scripts/**/*.{js,mjs}\" \"tests/**/*.mjs\" \"*.{js,mjs}\"",
-    "lint:style": "npx --yes --package stylelint@16.26.1 stylelint --config stylelint.config.mjs \"src/**/*.css\""
+    "lint:eslint": "npx --yes --package eslint@10.17.0 eslint --config eslint.config.mjs \"src/**/*.{js,mjs}\" \"scripts/**/*.{js,mjs}\" \"tests/**/*.mjs\" \"*.{js,mjs}\"",
+    "lint:style": "npx --yes --package stylelint@18.2.0 stylelint --config stylelint.config.mjs \"src/**/*.css\""
   },
   "repository": {
     "type": "git",
