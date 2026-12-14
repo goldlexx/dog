@@ -47,4 +47,4 @@ jobs:
           CHROME_BIN: ${{ steps.chrome.outputs.chrome-path }}
         run: npx --yes lighthouse@13.8.0 https://dachadog.ru/tools/food-calculator/ --chrome-path="$CHROME_BIN" --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --only-categories=performance,accessibility,best-practices,seo --output=json --output-path="$RUNNER_TEMP/calculator.json" --quiet
       - name: Publish scorecard
-        run: node scripts/summarize-lighthouse.mjs "$RUNNER_TEMP/home.json" "$RUNNER_TEMP/calculator.json" >> "$GITHUB_STEP_SUMMARY"
+        run: node scripts/summarize-lighthouse.mjs "$RUNNER_TEMP/home.json" "$RUNNER_TEMP/calculator.json" | tee -a "$GITHUB_STEP_SUMMARY"
