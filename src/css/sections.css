@@ -84,7 +84,7 @@
 .car { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding-bottom: 8px; }
 .car::-webkit-scrollbar { display: none; }
 .car__slide { flex: 0 0 340px; margin: 0; scroll-snap-align: start; }
-.car__slide img { width: 100%; aspect-ratio: 4/5; object-fit: contain; background: #f6f3ec; border-radius: 22px; display: block; }
+.car__slide img { width: 100%; aspect-ratio: 4/5; object-fit: cover; border-radius: 22px; display: block; }
 @media (max-width: 640px) {
   .car__head { flex-direction: column; align-items: flex-start; }
   .car__slide { flex-basis: 78vw; }
