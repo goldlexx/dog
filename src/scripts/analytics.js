@@ -5,11 +5,43 @@ window.ym = window.ym || function () {
 };
 window.ym.l = Date.now();
 
-const metrikaScript = document.createElement('script');
-metrikaScript.async = true;
-metrikaScript.src = 'https://mc.yandex.ru/metrika/tag.js';
-const firstScript = document.getElementsByTagName('script')[0];
-firstScript.parentNode.insertBefore(metrikaScript, firstScript);
+let metrikaLoaded = false;
+
+function loadMetrika() {
+  if (metrikaLoaded) return;
+  metrikaLoaded = true;
+
+  const metrikaScript = document.createElement('script');
+  metrikaScript.async = true;
+  metrikaScript.src = 'https://mc.yandex.ru/metrika/tag.js';
+  const firstScript = document.getElementsByTagName('script')[0];
+  if (firstScript?.parentNode) firstScript.parentNode.insertBefore(metrikaScript, firstScript);
+  else document.head.appendChild(metrikaScript);
+}
+
+function loadMetrikaOnInteraction() {
+  ['pointerdown', 'keydown', 'touchstart'].forEach((eventName) => {
+    window.removeEventListener(eventName, loadMetrikaOnInteraction, true);
+  });
+  loadMetrika();
+}
+
+['pointerdown', 'keydown', 'touchstart'].forEach((eventName) => {
+  window.addEventListener(eventName, loadMetrikaOnInteraction, {
+    once: true,
+    passive: true,
+    capture: true
+  });
+});
+
+// Keep page-view collection for visitors who do not interact, without making
+// the analytics bundle compete with the initial page render.
+function scheduleMetrikaFallback() {
+  window.setTimeout(loadMetrika, 8000);
+}
+
+if (document.readyState === 'complete') scheduleMetrikaFallback();
+else window.addEventListener('load', scheduleMetrikaFallback, { once: true });
 
 window.ym(COUNTER_ID, 'init', {
   clickmap: true,
