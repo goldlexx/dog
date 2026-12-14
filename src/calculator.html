@@ -3,23 +3,9 @@
 
 <head>
   <meta charset="UTF-8">
-  <!-- Yandex.Metrika counter -->
-  <script type="text/javascript">
-    (function (m, e, t, r, i, k, a) {
-      m[i] = m[i] || function () { (m[i].a = m[i].a || []).push(arguments) };
-      m[i].l = 1 * new Date(); k = e.createElement(t), a = e.getElementsByTagName(t)[0], k.async = 1, k.src = r, a.parentNode.insertBefore(k, a)
-    })
-      (window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");
-
-    ym(113790002, "init", {
-      clickmap: true,
-      trackLinks: true,
-      accurateTrackBounce: true,
-      webvisor: true
-    });
-  </script>
-  <!-- /Yandex.Metrika counter -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' https://mc.yandex.ru; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https://mc.yandex.ru; connect-src 'self' https://mc.yandex.ru https://mc.yandex.com; frame-src 'self' https://mc.yandex.ru https://mc.yandex.com; form-action 'self'; upgrade-insecure-requests" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="description" content="Рассчитайте ориентировочную суточную норму корма для взрослой собаки по весу, активности и калорийности. Бесплатный калькулятор в граммах." />
   
 
@@ -36,12 +22,17 @@
   <meta name="theme-color" content="#2f4a3a" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap"></noscript>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap">
   <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://dachadog.ru/tools/food-calculator/" />
   <meta property="og:url" content="https://dachadog.ru/tools/food-calculator/" />
   <meta property="og:image" content="https://dachadog.ru/og-cover.jpg" />
+  <meta name="twitter:title" content="Калькулятор корма для собак — суточная норма в граммах | ДачаДог" />
+  <meta name="twitter:description" content="Рассчитайте ориентировочную суточную норму корма для взрослой собаки по весу, активности и калорийности. Бесплатный калькулятор в граммах." />
+  <meta name="twitter:image" content="https://dachadog.ru/og-cover.jpg" />
+  <meta name="twitter:image:alt" content="Калькулятор корма для собак — ДачаДог" />
+  <meta property="og:image:alt" content="Калькулятор корма для собак — ДачаДог" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Это точная норма кормления?","acceptedAnswer":{"@type":"Answer","text":"Нет. Это ориентир по стандартной формуле. Точную норму подбирает ветеринар с учётом здоровья собаки."}},{"@type":"Question","name":"Почему калькулятор не считает для щенков и больных собак?","acceptedAnswer":{"@type":"Answer","text":"Для щенков, беременных, кормящих и больных собак потребность в энергии отличается, и расчёт без ветеринара может навредить."}},{"@type":"Question","name":"Как узнать калорийность корма на упаковке?","acceptedAnswer":{"@type":"Answer","text":"Найдите энергетическую ценность. Если указано значение в ккал/кг, разделите его на 10, чтобы получить ккал/100 г. Если производитель указывает только другую единицу или не приводит калорийность, не подставляйте догадку — уточните значение у производителя."}},{"@type":"Question","name":"Можно ли рассчитать смешанное кормление — сухой и влажный корм?","acceptedAnswer":{"@type":"Answer","text":"Текущая форма рассчитывает граммы одного корма с одной калорийностью. При смешанном кормлении учитывайте энергию каждого продукта отдельно; не вводите усреднённое значение наугад."}},{"@type":"Question","name":"Нужно ли учитывать лакомства?","acceptedAnswer":{"@type":"Answer","text":"Да. Лакомства тоже входят в общую энергию рациона. Если собака набирает или должна снижать вес, обсудите рацион и лакомства с ветеринаром."}},{"@type":"Question","name":"Почему расчёт отличается от рекомендации производителя?","acceptedAnswer":{"@type":"Answer","text":"Производители могут использовать разные исходные допущения. Реальная потребность зависит от активности, кондиции тела, возраста и индивидуальных особенностей. Оценивайте динамику веса и уточняйте норму у ветеринара."}},{"@type":"Question","name":"Сколько корма взять на несколько дней передержки?","acceptedAnswer":{"@type":"Answer","text":"Укажите привычную суточную порцию и длительность в блоке «Сколько корма взять на весь срок?» выше. Если собаке назначен специальный рацион, подготовьте корм по схеме ветеринара."}}]}</script>
@@ -66,7 +57,7 @@
 </head>
 <body>
   <noscript>
-    <div><img src="https://mc.yandex.ru/watch/113790002" style="position:absolute; left:-9999px;" alt="" /></div>
+    <div><img class="yandex-counter-pixel" src="https://mc.yandex.ru/watch/113790002" alt="" aria-hidden="true" /></div>
   </noscript>
   <div class="wrapper">
     <main class="page calc-page">
@@ -250,7 +241,7 @@
         <div class="container calc-footer__inner">
           <a href="/" class="calc-top__brand">Алла <span>· ДачаДог</span></a>
           <div><p>Передержка собак на даче и в Москве. <a href="/#price">Цены и условия передержки</a></p>
-          <p style="font-size:12px;line-height:1.4;margin-top:8px"><a href="/privacy/" style="color:inherit;text-decoration:underline;text-underline-offset:2px">Политика конфиденциальности</a></p></div>
+          <p class="privacy-note"><a class="privacy-note__link" href="/privacy/">Политика конфиденциальности</a></p></div>
         </div>
       </footer>
 

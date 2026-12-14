@@ -10,6 +10,13 @@ const dist=path.resolve('dist');
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.ico':'image/x-icon','.woff2':'font/woff2','.svg':'image/svg+xml'};
 const server=createServer((req,res)=>{
   const pathname=decodeURIComponent(new URL(req.url,'http://127.0.0.1').pathname);
+  if(pathname==='/__axe.js'){
+    const axePath=process.env.AXE_CORE_PATH;
+    if(!axePath||!fs.existsSync(axePath)){res.writeHead(404).end('axe-core unavailable');return;}
+    res.writeHead(200,{'content-type':'text/javascript; charset=utf-8','cache-control':'no-store'});
+    fs.createReadStream(axePath).pipe(res);
+    return;
+  }
   const relative=pathname==='/'?'index.html':pathname.replace(/^\/+/, '');
   let file=path.resolve(dist,relative);
   if(!file.startsWith(dist+path.sep)&&file!==path.join(dist,'index.html')){res.writeHead(403).end();return;}
@@ -70,12 +77,20 @@ try{
     await waitUntil(async()=>{const state=await evaluate('({ready:document.readyState,url:location.href})');return state.ready==='complete'&&state.url===url;},url);
     await delay(250);
   }
+  async function auditAccessibility(pageName){
+    assert.ok(process.env.AXE_CORE_PATH,'AXE_CORE_PATH must point to the pinned axe-core build');
+    await evaluate("new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='/__axe.js';script.onload=resolve;script.onerror=()=>reject(new Error('Could not load axe-core'));document.head.appendChild(script);})");
+    const violations=await evaluate("axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}}).then(result=>result.violations.map(violation=>({id:violation.id,impact:violation.impact,help:violation.help,nodes:violation.nodes.map(node=>({target:node.target,summary:node.failureSummary}))})))");
+    if(violations.length)throw new Error('WCAG accessibility violations on '+pageName+': '+JSON.stringify(violations));
+    console.log('Axe WCAG 2.2 AA checks passed: '+pageName);
+  }
   await send('Page.enable');
   await send('Runtime.enable');
   await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
   await navigate('http://127.0.0.1:4173/');
   const home=await evaluate('({title:document.title,main:!!document.querySelector("main#main-content"),skip:!!document.querySelector(".skip-link")})');
   assert.ok(home.title.includes('ДачаДог')&&home.main&&home.skip,'Home landmark or skip link missing');
+  await auditAccessibility('home');
   const menu=await evaluate("(()=>{const b=document.querySelector('.top__menu-toggle'),n=document.getElementById('topNav');b.click();const opened=b.getAttribute('aria-expanded')==='true'&&n.classList.contains('is-open')&&getComputedStyle(n).display!=='none';document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));return {opened,closed:b.getAttribute('aria-expanded')==='false'&&!n.classList.contains('is-open')&&document.activeElement===b};})()");
   assert.ok(menu.opened&&menu.closed,'Mobile navigation open/close failed');
   const carousel=await evaluate("(()=>{const b=document.getElementById('carouselToggle');b.click();const paused=b.getAttribute('aria-pressed')==='true'&&b.textContent.trim()==='Продолжить';b.click();return {paused,resumed:b.getAttribute('aria-pressed')==='false'&&b.textContent.trim()==='Пауза'};})()");
@@ -87,6 +102,7 @@ try{
   await waitUntil(()=>evaluate('window.scrollY<10'),'scroll to top');
   assert.ok(await evaluate("(()=>{const b=document.getElementById('toTop');return b.getAttribute('aria-hidden')==='true'&&b.tabIndex===-1&&document.activeElement.id==='main-content';})()"),'Back-to-top focus handling failed');
   await navigate('http://127.0.0.1:4173/tools/food-calculator/');
+  await auditAccessibility('food calculator');
   const result=await evaluate("(()=>{const f=document.getElementById('calcForm'),w=document.getElementById('weight');w.value='10';w.dispatchEvent(new Event('input',{bubbles:true}));f.querySelector('[data-step=\"1\"] [data-next]').click();f.querySelector('[data-step=\"2\"] [data-back]').click();const focusReturned=document.activeElement===w;f.querySelector('[data-step=\"1\"] [data-next]').click();f.querySelector('[data-step=\"2\"] [data-next]').click();const k=document.getElementById('kcal');k.value='350';k.dispatchEvent(new Event('input',{bubbles:true}));f.requestSubmit();return {focusReturned,visible:!document.getElementById('result').hidden,grams:document.getElementById('resGrams').textContent,daily:document.getElementById('stayDaily').getAttribute('aria-describedby').includes('stayError'),days:document.getElementById('stayDays').getAttribute('aria-describedby').includes('stayError')};})()");
   assert.ok(result.focusReturned&&result.visible&&result.grams==='180','Calculator flow or result failed');
   assert.ok(result.daily&&result.days,'Stay calculator validation descriptions missing');

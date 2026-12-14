@@ -23,3 +23,22 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
   html { scroll-behavior: auto !important; }
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+.yandex-counter-pixel {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+}
+.privacy-note {
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.privacy-note__link {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.car:focus-visible { outline: 3px solid #2f4a3a; outline-offset: 3px; }

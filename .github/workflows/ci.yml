@@ -6,7 +6,7 @@ on:
     branches: [main]
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 concurrency:
   group: site-quality-${{ github.ref }}
   cancel-in-progress: true
@@ -15,18 +15,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.pull_request.head.ref || github.ref }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22.22.3'
           cache: npm
-      - name: Resolve patched dependency tree
-        run: |
-          npm install --package-lock-only --ignore-scripts
-          npm update --package-lock-only --ignore-scripts
       - name: Install dependencies
         run: npm ci
       - name: Report dependency vulnerabilities
@@ -44,21 +38,17 @@ jobs:
       - name: Check built pages, links and assets
         run: npm run check:site
       - name: Set up Chrome
-        uses: browser-actions/setup-chrome@v1
+        uses: browser-actions/setup-chrome@48ad923757ca74d66703209fe939badbdf80f2f4 # v2.2.0
         id: chrome
         with:
           chrome-version: stable
-      - name: Run browser smoke tests
+      - name: Download pinned axe-core
+        run: |
+          npm pack axe-core@4.14.1 --ignore-scripts --pack-destination "$RUNNER_TEMP"
+          mkdir -p "$RUNNER_TEMP/axe-core"
+          tar -xzf "$RUNNER_TEMP/axe-core-4.14.1.tgz" -C "$RUNNER_TEMP/axe-core"
+      - name: Run browser and WCAG smoke tests
         env:
           CHROME_BIN: ${{ steps.chrome.outputs.chrome-path }}
+          AXE_CORE_PATH: ${{ runner.temp }}/axe-core/package/axe.min.js
         run: npm run test:browser
-      - name: Commit refreshed lockfile
-        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
-        run: |
-          if ! git diff --quiet -- package-lock.json; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add package-lock.json
-            git commit -m "chore(deps): refresh lockfile with patched dependencies"
-            git push origin HEAD:${{ github.event.pull_request.head.ref }}
-          fi

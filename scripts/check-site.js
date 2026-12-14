@@ -54,6 +54,34 @@ for(const page of pages){
   if(!/<title>[^<]+<\/title>/i.test(html))fail(page.file+': title missing');
   const hasDescription=tags(html).some(tag=>/^<meta\b/i.test(tag)&&attr(tag,'name')==='description');
   if(!hasDescription)fail(page.file+': meta description missing');
+
+  const meta=(name,attribute='name')=>tags(html).find(tag=>/^<meta\b/i.test(tag)&&attr(tag,attribute)===name);
+  const cspTag=meta('Content-Security-Policy','http-equiv');
+  const csp=attr(cspTag||'','content')||'';
+  for(const directive of ["default-src 'self'","base-uri 'self'","object-src 'none'","script-src 'self'","style-src 'self'"]){
+    if(!csp.includes(directive))fail(page.file+': CSP is missing '+directive);
+  }
+  if(/'unsafe-inline'|'unsafe-eval'/.test(csp))fail(page.file+': CSP allows unsafe inline execution');
+  const referrerTag=meta('referrer');
+  if(attr(referrerTag||'','content')!=='strict-origin-when-cross-origin')fail(page.file+': referrer policy missing');
+  if(tags(html).some(tag=>/\sstyle\s*=|^<style\b/i.test(tag)||/\son[a-z]+\s*=/i.test(tag)))fail(page.file+': inline styles or event handlers found');
+  for(const match of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)){
+    const scriptTag='<script '+match[1]+'>';
+    const type=(attr(scriptTag,'type')||'').toLowerCase();
+    if(!attr(scriptTag,'src')&&type!=='application/ld+json'&&match[2].trim())fail(page.file+': executable inline script found');
+    if(type==='application/ld+json'){try{JSON.parse(match[2]);}catch{fail(page.file+': invalid JSON-LD');}}
+  }
+  if(page.route!=='/privacy/'){
+    for(const name of ['twitter:title','twitter:description','twitter:image']){
+      if(!meta(name))fail(page.file+': '+name+' metadata missing');
+    }
+  }
+  for(const tag of tags(html).filter(tag=>/^<a\b/i.test(tag)&&attr(tag,'target')==='_blank')){
+    if(!(attr(tag,'rel')||'').split(/\s+/).includes('noopener'))fail(page.file+': target=_blank link must include rel=noopener');
+  }
+  if(page.route==='/privacy/'&&!fs.existsSync(path.join(dist,'privacy.css')))fail('privacy.css missing');
+  if(!fs.existsSync(path.join(dist,'404.css')))fail('404.css missing');
+
   for(const tag of tags(html)){
     const controls=attr(tag,'aria-controls');
     if(controls&&!ids.includes(controls))fail(page.file+': aria-controls target #'+controls+' missing');
