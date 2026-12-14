@@ -41,7 +41,7 @@ if(carousel&&carouselToggle){
   }
   function updateToggle(){
     carouselToggle.setAttribute('aria-pressed',String(paused));
-    carouselToggle.setAttribute('aria-label',paused?'Продолжить автопрокрутку':'Остановить автопрокрутку');
+    carouselToggle.setAttribute('aria-label',paused?'Продолжить автопрокрутку':'Пауза автопрокрутки');
     carouselToggle.textContent=paused?'Продолжить':'Пауза';
   }
   function stopTimer(){if(timer!==null){window.clearInterval(timer);timer=null;}}

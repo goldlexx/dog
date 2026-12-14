@@ -40,3 +40,5 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
   text-decoration: underline;
   text-underline-offset: 2px;
 }
+
+.car:focus-visible { outline: 3px solid #2f4a3a; outline-offset: 3px; }
