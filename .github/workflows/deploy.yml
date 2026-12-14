@@ -31,5 +31,16 @@ jobs:
         run: npm run lint && npm test
       - name: Build and verify production site
         run: npm run build && npm run check:site
+      - name: Configure deployment identity
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
       - name: Publish to GitHub Pages
         run: npm run deploy --ignore-scripts
+      - name: Verify published files
+        run: |
+          git fetch --no-tags origin gh-pages --depth=1
+          git cat-file -e origin/gh-pages:.nojekyll
+          git cat-file -e origin/gh-pages:CNAME
+          git cat-file -e origin/gh-pages:index.html
+          git cat-file -e origin/gh-pages:robots.txt
