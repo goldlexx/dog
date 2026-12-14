@@ -1,0 +1,50 @@
+name: Live mobile performance audit
+
+on:
+  workflow_run:
+    workflows: ["Deploy GitHub Pages"]
+    types: [completed]
+    branches: [main]
+  schedule:
+    - cron: '41 7 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-performance-audit
+  cancel-in-progress: true
+
+jobs:
+  lighthouse:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout audit reporter
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: main
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22.22.3'
+      - name: Set up Chrome
+        uses: browser-actions/setup-chrome@c785b87e244131f27c9f19c1a33e2ead956ab7ce # v1.7.3
+        id: chrome
+        with:
+          chrome-version: stable
+      - name: Wait for public Pages edge to serve the new release
+        if: github.event_name == 'workflow_run'
+        run: sleep 20
+      - name: Audit homepage (mobile)
+        env:
+          CHROME_BIN: ${{ steps.chrome.outputs.chrome-path }}
+        run: npx --yes lighthouse@12.8.2 https://dachadog.ru/ --chrome-path="$CHROME_BIN" --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --only-categories=performance,accessibility,best-practices,seo --output=json --output-path="$RUNNER_TEMP/home.json" --quiet
+      - name: Audit food calculator (mobile)
+        env:
+          CHROME_BIN: ${{ steps.chrome.outputs.chrome-path }}
+        run: npx --yes lighthouse@12.8.2 https://dachadog.ru/tools/food-calculator/ --chrome-path="$CHROME_BIN" --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --only-categories=performance,accessibility,best-practices,seo --output=json --output-path="$RUNNER_TEMP/calculator.json" --quiet
+      - name: Publish scorecard
+        run: node scripts/summarize-lighthouse.mjs "$RUNNER_TEMP/home.json" "$RUNNER_TEMP/calculator.json" >> "$GITHUB_STEP_SUMMARY"

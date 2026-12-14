@@ -84,6 +84,8 @@ npm run build
 npm run check:site
 ```
 
+Линтинг включает ESLint (JavaScript), Stylelint (CSS) и дополнительные проверки HTML/CSP/JSON-LD. CI запускает браузерные сценарии на Chrome и axe-core WCAG 2.2 AA для главной и калькулятора.
+
 Команда `npm run check` выполняет эти шаги последовательно. GitHub Actions дополнительно запускает браузерные smoke-тесты на мобильном разрешении.
 
 ## Публикация
@@ -102,11 +104,21 @@ npm run check:site
 
 ## Автоматические проверки
 
-- `.github/workflows/ci.yml` — синтаксис JS/CSS, unit-тесты, production-сборка, внутренние ссылки и браузерные smoke-тесты.
+- `.github/workflows/ci.yml` — ESLint, Stylelint, HTML/CSP/JSON-LD checks, unit-тесты, production-сборка, внутренние ссылки, Chrome smoke-тесты и axe-core WCAG 2.2 AA. Workflow имеет только read-доступ и использует `npm ci` без автоматического изменения lock-файла.
+- `.github/workflows/deploy.yml` — отдельная публикация в GitHub Pages; право записи ограничено deploy-job. GitHub Actions закреплены по полным commit SHA.
+- `.github/workflows/performance.yml` — мобильный Lighthouse-аудит обеих публичных страниц после деплоя, еженедельно и вручную.
 - `.github/workflows/uptime.yml` — ежедневная проверка доступности основных страниц.
 - `.github/dependabot.yml` — еженедельные обновления npm-зависимостей и GitHub Actions.
 
 Галерея уже использует WebP, lazy loading, async decoding и размеры отображения 340×425 px; главная фотография и калькулятор используют адаптивные `srcset`. Дополнительные копии галереи меньшего размера не создаются: карточки галереи ограничены шириной 340 px, а сами файлы уже небольшие.
+
+## Безопасность заголовков и защита main
+
+Для страниц настроена CSP через meta-тег без `unsafe-inline` и `unsafe-eval`, а также `Referrer-Policy`. Исполняемые inline-скрипты вынесены в локальный JS-бандл; inline-стили заменены CSS-классами.
+
+GitHub Pages не позволяет этому репозиторию задавать произвольные HTTP response headers. Поэтому meta-CSP не заменяет серверные `frame-ancestors`, HSTS, `X-Content-Type-Options` и `Permissions-Policy`. Для полного набора HTTP-заголовков понадобится CDN/прокси или хостинг с поддержкой response headers.
+
+Для обязательной защиты `main` выполните однократную настройку из `.github/BRANCH_PROTECTION.md`: доступная GitHub-интеграция не имеет прав администратора для изменения branch rulesets.
 
 ## Лицензия
 
