@@ -160,14 +160,14 @@
           </div>
 
           <aside class="calc-preview" id="resultPreview" aria-labelledby="previewTitle">
-            <img src="<%=require('./img/calc/bowl.webp')%>" alt="" width="600" height="600" loading="lazy">
+            <img src="<%=require('./img/calc/bowl.webp')%>" alt="" aria-hidden="true" width="600" height="600" loading="lazy">
             <h3 id="previewTitle">Здесь появится расчёт</h3>
             <p>Ответьте на три вопроса, чтобы получить ориентир по суточной порции выбранного корма.</p>
             <p class="calc-preview__note">Расчёт подходит для взрослых здоровых собак и не заменяет рекомендации ветеринара.</p>
           </aside>
 
           <aside class="calc-result" id="result" aria-live="polite" tabindex="-1" hidden>
-            <img class="calc-result__bowl" src="<%=require('./img/calc/bowl.webp')%>" alt="" width="600" height="600" loading="lazy">
+            <img class="calc-result__bowl" src="<%=require('./img/calc/bowl.webp')%>" alt="" aria-hidden="true" width="600" height="600" loading="lazy">
             <p class="calc-result__label">Ориентир на сутки</p>
             <p class="calc-result__value"><span id="resGrams">0</span><small> г</small></p>
             <p class="calc-result__sub">При двухразовом кормлении — примерно по <b id="resMeal">0</b> г на порцию</p>
