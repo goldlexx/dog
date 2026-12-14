@@ -6,7 +6,7 @@ on:
     branches: [main]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: site-quality-${{ github.ref }}
   cancel-in-progress: true
@@ -16,17 +16,25 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref || github.ref }}
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '22.22.3'
           cache: npm
+      - name: Resolve patched dependency tree
+        run: |
+          npm install --package-lock-only --ignore-scripts
+          npm update --package-lock-only --ignore-scripts
       - name: Install dependencies
         run: npm ci
       - name: Report dependency vulnerabilities
         run: |
           npm audit --json > npm-audit.json || true
-          node -e 'const r=require("./npm-audit.json"); console.log("Audit totals:", JSON.stringify(r.metadata?.vulnerabilities || {})); for (const [name,v] of Object.entries(r.vulnerabilities || {})) { const titles=(v.via || []).filter(x=>typeof x==="object").map(x=>x.title).join("; "); console.log(v.severity.toUpperCase()+" | "+name+" | direct="+v.isDirect+" | fix="+JSON.stringify(v.fixAvailable)+" | "+titles); }'
+          node -e 'const r=require("./npm-audit.json"); console.log("Audit totals:", JSON.stringify(r.metadata?.vulnerabilities || {})); for (const [name,v] of Object.entries(r.vulnerabilities || {})) { const via=(v.via || []).map(x=>typeof x==="string"?x:(x.title+" ["+x.url+"]")); console.log(v.severity.toUpperCase()+" | "+name+" | direct="+v.isDirect+" | fix="+JSON.stringify(v.fixAvailable)+" | "+via.join("; ")); }'
+      - name: Enforce dependency audit
+        run: npm audit --audit-level=moderate
       - name: Lint JavaScript and CSS syntax
         run: npm run lint
       - name: Test calculator formulas
@@ -43,4 +51,13 @@ jobs:
       - name: Run browser smoke tests
         env:
           CHROME_BIN: ${{ steps.chrome.outputs.chrome-path }}
-        run: npm run test:browser
+        run: npm run test:browser      - name: Commit refreshed lockfile
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        run: |
+          if ! git diff --quiet -- package-lock.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add package-lock.json
+            git commit -m "chore(deps): refresh lockfile with patched dependencies"
+            git push origin HEAD:${{ github.event.pull_request.head.ref }}
+          fi
