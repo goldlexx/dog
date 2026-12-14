@@ -1,10 +1,6 @@
 import '../css/base.css';
 import '../css/calculator.css';
-
-// Standard maintenance formula for healthy adult dogs:
-// RER = 70 * weight^0.75 (kcal/day), MER = RER * activity factor.
-// Estimate only: the page tells the user to check the result with a vet.
-const ACTIVITY = { calm: 1.2, normal: 1.6, active: 1.8 };
+import { parseDecimal, computeFood, calculateStayFood } from '../utils/food-calculator-core.mjs';
 
 const form = document.getElementById('calcForm');
 const steps = Array.from(form.querySelectorAll('[data-step]'));
@@ -24,7 +20,7 @@ function scrollToCalculator() {
   section.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
 }
 
-function showStep(n) {
+function showStep(n, focusFirst = false) {
   current = n;
   steps.forEach((s) => {
     const active = Number(s.dataset.step) === n;
@@ -39,11 +35,12 @@ function showStep(n) {
     else d.removeAttribute('aria-current');
   });
   const first = steps[n - 1].querySelector('input:not([type=hidden]), button');
-  if (first && n > 1) first.focus({ preventScroll: true });
+  if (first && focusFirst) first.focus({ preventScroll: true });
 }
 
-// explicit mapping: error text id -> input id (no DOM guessing)
+// Explicit mapping keeps each error connected to its field and preserves its hint.
 const FIELD_FOR_ERROR = { weightErr: 'weight', kcalErr: 'kcal' };
+const FIELD_HINT_FOR_ERROR = { kcalErr: 'kcalHint' };
 
 function setError(errId, text) {
   const el = document.getElementById(errId);
@@ -55,21 +52,14 @@ function setError(errId, text) {
       field.setAttribute('aria-describedby', errId);
     } else {
       field.removeAttribute('aria-invalid');
-      field.removeAttribute('aria-describedby');
+      if (FIELD_HINT_FOR_ERROR[errId]) field.setAttribute('aria-describedby', FIELD_HINT_FOR_ERROR[errId]);
+      else field.removeAttribute('aria-describedby');
     }
   }
 }
 
 function isUnsuitable() {
   return form.age.value === 'young' || form.unsuitable.checked;
-}
-
-function parseDecimal(raw) {
-  const value = String(raw).trim();
-  // Accept either comma or dot, including values such as ,5; reject units and multiple separators.
-  if (!/^(?:\d+(?:[.,]\d+)?|[.,]\d+)$/.test(value)) return NaN;
-  const parsed = Number(value.replace(',', '.'));
-  return Number.isFinite(parsed) ? parsed : NaN;
 }
 
 function readWeight() {
@@ -92,20 +82,6 @@ function readKcal() {
   return v;
 }
 
-function compute(weight, activity, kcalPer100g) {
-  const rer = 70 * Math.pow(weight, 0.75);
-  const mer = rer * ACTIVITY[activity];
-  const grams = (mer / kcalPer100g) * 100;
-  return {
-    rer: Math.round(rer),
-    mer: Math.round(mer),
-    // Round the daily total first, then split it so the displayed portions add up.
-    grams: Math.round(grams),
-    // Half of an odd whole-gram total can be expressed to 0.5 g, avoiding a false mismatch.
-    perMeal: Math.round(grams) / 2,
-  };
-}
-
 // step 1: weight and age
 form.querySelectorAll('[data-next]').forEach((btn) => {
   btn.addEventListener('click', () => {
@@ -120,12 +96,12 @@ form.querySelectorAll('[data-next]').forEach((btn) => {
       blocked.hidden = true;
       if (readWeight() === null) return;
     }
-    showStep(current + 1);
+    showStep(current + 1, true);
   });
 });
 
 form.querySelectorAll('[data-back]').forEach((btn) => {
-  btn.addEventListener('click', () => showStep(current - 1));
+  btn.addEventListener('click', () => showStep(current - 1, true));
 });
 
 form.querySelectorAll('input[name="age"]').forEach((r) => {
@@ -171,16 +147,16 @@ form.addEventListener('submit', (e) => {
   }
   const weight = readWeight();
   if (weight === null) {
-    showStep(1);
+    showStep(1, true);
     return;
   }
   const kcal = readKcal();
   if (kcal === null) {
-    showStep(3);
+    showStep(3, true);
     return;
   }
   const activity = form.activity.value;
-  const r = compute(weight, activity, kcal);
+  const r = computeFood(weight, activity, kcal);
   reachGoal('calculator_result');
   document.getElementById('resGrams').textContent = r.grams;
   stayDaily.value = r.grams;
@@ -205,10 +181,8 @@ document.getElementById('redo').addEventListener('click', () => {
   result.hidden = true;
   document.getElementById('resultPreview').hidden = false;
   document.querySelector('.calc-grid').classList.remove('has-result');
-  showStep(1);
+  showStep(1, true);
   scrollToCalculator();
-  // Put the cursor in the weight field so the user can edit right away.
-  document.getElementById('weight').focus({ preventScroll: true });
 });
 
 document.getElementById('resetCalc').addEventListener('click', () => {
@@ -230,7 +204,7 @@ document.getElementById('resetCalc').addEventListener('click', () => {
   stayMeals.value = '2';
   stayCopyStatus.textContent = '';
   updateStayEstimate();
-  showStep(1);
+  showStep(1, true);
   scrollToCalculator();
 });
 
@@ -280,9 +254,8 @@ function updateStayEstimate() {
     staySummary = '';
     return;
   }
-  const base = daily * days;
-  const extra = Math.ceil(base * reserve / 100);
-  const total = Math.ceil(base + extra);
+  const estimate = calculateStayFood(daily, days, reserve, meals);
+  const { base, extra, total, perMeal } = estimate;
   const fmt = (n) => Math.round(n).toLocaleString('ru-RU');
   const fmtDaily = (n) => n.toLocaleString('ru-RU', { maximumFractionDigits: 1 });
   stayTotal.textContent = (total / 1000).toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -290,8 +263,8 @@ function updateStayEstimate() {
   stayBreakdown.textContent = reserve > 0
     ? `${baseKg} кг на основной срок + ${reserve}% запаса (${fmt(extra)} г)`
     : `${baseKg} кг ровно на ${days} дн., без запаса`;
-  stayPerMeal.textContent = `${fmt(Math.ceil(daily / meals))} г`;
-  staySummary = `Корм на передержку: ${fmtDaily(daily)} г в сутки × ${days} дн. = ${fmt(base)} г; запас ${reserve}% — ${fmt(extra)} г; всего ${fmt(total)} г (${(total / 1000).toLocaleString('ru-RU', { maximumFractionDigits: 2 })} кг). ${fmt(Math.ceil(daily / meals))} г за кормление при ${meals} кормлениях в день.`;
+  stayPerMeal.textContent = `${fmt(perMeal)} г`;
+  staySummary = `Корм на передержку: ${fmtDaily(daily)} г в сутки × ${days} дн. = ${fmt(base)} г; запас ${reserve}% — ${fmt(extra)} г; всего ${fmt(total)} г (${(total / 1000).toLocaleString('ru-RU', { maximumFractionDigits: 2 })} кг). ${fmt(perMeal)} г за кормление при ${meals} кормлениях в день.`;
   stayCopyStatus.textContent = '';
 }
 [stayDaily, stayDays, stayReserve, stayMeals].forEach((field) => {

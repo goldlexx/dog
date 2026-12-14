@@ -1,0 +1,99 @@
+import assert from 'node:assert/strict';
+import {spawn} from 'node:child_process';
+import {createServer} from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
+import {setTimeout as delay} from 'node:timers/promises';
+const dist=path.resolve('dist');
+const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.ico':'image/x-icon','.woff2':'font/woff2','.svg':'image/svg+xml'};
+const server=createServer((req,res)=>{
+  const pathname=decodeURIComponent(new URL(req.url,'http://127.0.0.1').pathname);
+  const relative=pathname==='/'?'index.html':pathname.replace(/^\/+/, '');
+  let file=path.resolve(dist,relative);
+  if(!file.startsWith(dist+path.sep)&&file!==path.join(dist,'index.html')){res.writeHead(403).end();return;}
+  if(fs.existsSync(file)&&fs.statSync(file).isDirectory())file=path.join(file,'index.html');
+  if(!path.extname(file))file=path.join(file,'index.html');
+  if(!fs.existsSync(file)){res.writeHead(404).end();return;}
+  res.writeHead(200,{'content-type':mime[path.extname(file)]||'application/octet-stream'});
+  fs.createReadStream(file).pipe(res);
+});
+await new Promise(resolve=>server.listen(4173,'127.0.0.1',resolve));
+const profile=fs.mkdtempSync(path.join(os.tmpdir(),'dachadog-chrome-'));
+const chrome=spawn(process.env.CHROME_BIN||'google-chrome',['--headless=new','--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--no-first-run','--no-default-browser-check','--remote-debugging-port=9222','--remote-allow-origins=*','--user-data-dir='+profile,'about:blank'],{stdio:'ignore'});
+let socket;
+let chromeError=null;
+chrome.on('error',error=>{chromeError=error;});
+try{
+  let version;
+  for(let i=0;i<60;i++){
+    if(chromeError)throw chromeError;
+    try{const response=await fetch('http://127.0.0.1:9222/json/version');if(response.ok){version=await response.json();break;}}catch{}
+    await delay(250);
+  }
+  assert.ok(version,'Chrome DevTools endpoint did not start');
+  const targetResponse=await fetch('http://127.0.0.1:9222/json/new?about:blank',{method:'PUT'});
+  assert.ok(targetResponse.ok,'Could not create Chrome page target');
+  const target=await targetResponse.json();
+  socket=new WebSocket(target.webSocketDebuggerUrl);
+  await new Promise((resolve,reject)=>{socket.addEventListener('open',resolve,{once:true});socket.addEventListener('error',reject,{once:true});});
+  let id=0;
+  const pending=new Map();
+  const exceptions=[];
+  socket.addEventListener('message',event=>{
+    const msg=JSON.parse(String(event.data));
+    if(msg.id&&pending.has(msg.id)){
+      const p=pending.get(msg.id);pending.delete(msg.id);
+      if(msg.error)p.reject(new Error(msg.error.message));else p.resolve(msg.result||{});
+    }else if(msg.method==='Runtime.exceptionThrown')exceptions.push(msg.params.exceptionDetails.text||'Uncaught exception');
+  });
+  function send(method,params={}){
+    const command=++id;
+    return new Promise((resolve,reject)=>{
+      const timer=setTimeout(()=>{pending.delete(command);reject(new Error('CDP timeout: '+method));},10000);
+      pending.set(command,{resolve:value=>{clearTimeout(timer);resolve(value);},reject:error=>{clearTimeout(timer);reject(error);}});
+      socket.send(JSON.stringify({id:command,method,params}));
+    });
+  }
+  async function evaluate(expression){
+    const result=await send('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true,userGesture:true});
+    if(result.exceptionDetails)throw new Error(result.exceptionDetails.text||'Browser evaluation failed');
+    return result.result?.value;
+  }
+  async function waitUntil(check,label){
+    for(let i=0;i<50;i++){if(await check())return;await delay(100);}
+    throw new Error('Timed out: '+label);
+  }
+  async function navigate(url){
+    await send('Page.navigate',{url});
+    await waitUntil(async()=>{const state=await evaluate('({ready:document.readyState,url:location.href})');return state.ready==='complete'&&state.url===url;},url);
+    await delay(250);
+  }
+  await send('Page.enable');
+  await send('Runtime.enable');
+  await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
+  await navigate('http://127.0.0.1:4173/');
+  const home=await evaluate('({title:document.title,main:!!document.querySelector("main#main-content"),skip:!!document.querySelector(".skip-link")})');
+  assert.ok(home.title.includes('ДачаДог')&&home.main&&home.skip,'Home landmark or skip link missing');
+  const menu=await evaluate("(()=>{const b=document.querySelector('.top__menu-toggle'),n=document.getElementById('topNav');b.click();const opened=b.getAttribute('aria-expanded')==='true'&&n.classList.contains('is-open')&&getComputedStyle(n).display!=='none';document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));return {opened,closed:b.getAttribute('aria-expanded')==='false'&&!n.classList.contains('is-open')&&document.activeElement===b};})()");
+  assert.ok(menu.opened&&menu.closed,'Mobile navigation open/close failed');
+  const carousel=await evaluate("(()=>{const b=document.getElementById('carouselToggle');b.click();const paused=b.getAttribute('aria-pressed')==='true'&&b.textContent.trim()==='Продолжить';b.click();return {paused,resumed:b.getAttribute('aria-pressed')==='false'&&b.textContent.trim()==='Пауза'};})()");
+  assert.ok(carousel.paused&&carousel.resumed,'Carousel pause/resume failed');
+  await evaluate('window.scrollTo({top:document.documentElement.scrollHeight,behavior:"auto"})');
+  await delay(150);
+  assert.ok(await evaluate("(()=>{const b=document.getElementById('toTop');return b.classList.contains('is-visible')&&b.getAttribute('aria-hidden')==='false'&&b.tabIndex===0;})()"),'Back-to-top did not become accessible');
+  await evaluate('document.getElementById("toTop").focus();document.getElementById("toTop").click()');
+  await waitUntil(()=>evaluate('window.scrollY<10'),'scroll to top');
+  assert.ok(await evaluate("(()=>{const b=document.getElementById('toTop');return b.getAttribute('aria-hidden')==='true'&&b.tabIndex===-1&&document.activeElement.id==='main-content';})()"),'Back-to-top focus handling failed');
+  await navigate('http://127.0.0.1:4173/tools/food-calculator/');
+  const result=await evaluate("(()=>{const f=document.getElementById('calcForm'),w=document.getElementById('weight');w.value='10';w.dispatchEvent(new Event('input',{bubbles:true}));f.querySelector('[data-step=\"1\"] [data-next]').click();f.querySelector('[data-step=\"2\"] [data-back]').click();const focusReturned=document.activeElement===w;f.querySelector('[data-step=\"1\"] [data-next]').click();f.querySelector('[data-step=\"2\"] [data-next]').click();const k=document.getElementById('kcal');k.value='350';k.dispatchEvent(new Event('input',{bubbles:true}));f.requestSubmit();return {focusReturned,visible:!document.getElementById('result').hidden,grams:document.getElementById('resGrams').textContent,daily:document.getElementById('stayDaily').getAttribute('aria-describedby').includes('stayError'),days:document.getElementById('stayDays').getAttribute('aria-describedby').includes('stayError')};})()");
+  assert.ok(result.focusReturned&&result.visible&&result.grams==='180','Calculator flow or result failed');
+  assert.ok(result.daily&&result.days,'Stay calculator validation descriptions missing');
+  if(exceptions.length)throw new Error('Browser runtime exceptions: '+exceptions.join('; '));
+  console.log('Browser smoke tests passed: mobile menu, carousel, back-to-top and calculator.');
+}finally{
+  if(socket&&socket.readyState===WebSocket.OPEN)socket.close();
+  chrome.kill('SIGTERM');
+  await new Promise(resolve=>server.close(resolve));
+  fs.rmSync(profile,{recursive:true,force:true});
+}
