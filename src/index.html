@@ -3,23 +3,9 @@
 
 <head>
   <meta charset="UTF-8">
-  <!-- Yandex.Metrika counter -->
-  <script type="text/javascript">
-    (function (m, e, t, r, i, k, a) {
-      m[i] = m[i] || function () { (m[i].a = m[i].a || []).push(arguments) };
-      m[i].l = 1 * new Date(); k = e.createElement(t), a = e.getElementsByTagName(t)[0], k.async = 1, k.src = r, a.parentNode.insertBefore(k, a)
-    })
-      (window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");
-
-    ym(113790002, "init", {
-      clickmap: true,
-      trackLinks: true,
-      accurateTrackBounce: true,
-      webvisor: true
-    });
-  </script>
-  <!-- /Yandex.Metrika counter -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' https://mc.yandex.ru; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https://mc.yandex.ru; connect-src 'self' https://mc.yandex.ru https://mc.yandex.com; frame-src 'self' https://mc.yandex.ru https://mc.yandex.com; form-action 'self'; upgrade-insecure-requests" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="description" content="Домашняя передержка собак до 20 кг в Москве и за городом: квартира на выходные или до 4 дней, дача с участком 18 соток. 2 000 ₽/сутки." />
   <meta name="keywords" content="передержка собак в Москве, домашняя передержка собак в Москве, передержка собак в квартире, передержка собак на выходные, передержка собак на сутки, передержка собак за городом, передержка собак на даче" />
   
@@ -37,8 +23,8 @@
   <meta name="theme-color" content="#2f4a3a" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap"></noscript>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap">
   <meta name="robots" content="index, follow" />
     <script type="application/ld+json">
 {
@@ -107,13 +93,18 @@
     <link rel="canonical" href="https://dachadog.ru/" />
   <meta property="og:url" content="https://dachadog.ru/" />
   <meta property="og:image" content="https://dachadog.ru/og-cover.jpg" />
+  <meta name="twitter:title" content="Домашняя передержка собак в Москве и за городом — ДачаДог" />
+  <meta name="twitter:description" content="Домашняя передержка собак до 20 кг в Москве и за городом: квартира на выходные или до 4 дней, дача с участком 18 соток. 2 000 ₽/сутки." />
+  <meta name="twitter:image" content="https://dachadog.ru/og-cover.jpg" />
+  <meta name="twitter:image:alt" content="Домашняя передержка собак в Москве и за городом — ДачаДог" />
+  <meta property="og:image:alt" content="Домашняя передержка собак в Москве и за городом — ДачаДог" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <link rel="preload" as="image" href="<%=require('./img/hero-800.webp')%>" imagesrcset="<%=require('./img/hero-800.webp')%> 800w, <%=require('./img/hero-ai.webp')%> 1800w" imagesizes="100vw" fetchpriority="high" />
 </head>
 <body>
   <noscript>
-    <div><img src="https://mc.yandex.ru/watch/113790002" style="position:absolute; left:-9999px;" alt="" /></div>
+    <div><img class="yandex-counter-pixel" src="https://mc.yandex.ru/watch/113790002" alt="" aria-hidden="true" /></div>
   </noscript>
   <div class="wrapper">
     <a class="skip-link" href="#main-content">Перейти к содержимому</a>
@@ -408,36 +399,12 @@
             <p>Москва и Покров, Владимирская область</p>
             <p><a href="/tools/food-calculator/">Калькулятор корма</a></p>
             <p>© 2026</p>
-            <p style="font-size:12px;line-height:1.4;margin-top:8px"><a href="/privacy/" style="color:inherit;text-decoration:underline;text-underline-offset:2px">Политика конфиденциальности</a></p>
+            <p class="privacy-note"><a class="privacy-note__link" href="/privacy/">Политика конфиденциальности</a></p>
           </div>
         </div>
       </footer>
 
       <button type="button" class="to-top" id="toTop" aria-label="Наверх" aria-hidden="true" tabindex="-1">&uarr;</button>
   </div>
-<script>
-(function(){
-  document.addEventListener("click", function(e){
-    var link = e.target.closest("a");
-    if (!link || typeof ym !== "function") return;
-    var href = link.getAttribute("href") || "";
-    if (href.indexOf("tel:") === 0) ym(113790002, "reachGoal", "click_phone");
-    else if (href.indexOf("wa.me") !== -1) ym(113790002, "reachGoal", "click_whatsapp");
-    else if (href.indexOf("t.me") !== -1) ym(113790002, "reachGoal", "click_telegram");
-    else if (href.indexOf("max.ru") !== -1) ym(113790002, "reachGoal", "click_max");
-  });
-})();
-</script>
-<script>
-(function(){
-  var b=document.getElementById("reviewsMore"); if(!b) return;
-  b.addEventListener("click",function(){
-    var open=document.querySelectorAll(".review--extra").length && !document.querySelector(".review--extra.is-open");
-    document.querySelectorAll(".review--extra").forEach(function(r){ r.classList.toggle("is-open", open); });
-    b.textContent = open ? "Свернуть отзывы" : "Показать все отзывы";
-    b.setAttribute("aria-expanded", String(Boolean(open)));
-  });
-})();
-</script>
 </body>
 </html>

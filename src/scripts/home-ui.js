@@ -96,3 +96,14 @@ if(toTop){
   updateToTop();
   toTop.addEventListener('click',()=>window.scrollTo({top:0,behavior:reducedMotion?'auto':'smooth'}));
 }
+
+const reviewsMore = document.getElementById('reviewsMore');
+if (reviewsMore) {
+  reviewsMore.addEventListener('click', () => {
+    const extraReviews = document.querySelectorAll('.review--extra');
+    const open = extraReviews.length > 0 && !document.querySelector('.review--extra.is-open');
+    extraReviews.forEach((review) => review.classList.toggle('is-open', open));
+    reviewsMore.textContent = open ? 'Свернуть отзывы' : 'Показать все отзывы';
+    reviewsMore.setAttribute('aria-expanded', String(open));
+  });
+}

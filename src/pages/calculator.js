@@ -1,5 +1,6 @@
 import '../css/base.css';
 import '../css/calculator.css';
+import '../scripts/analytics.js';
 import { parseDecimal, computeFood, calculateStayFood } from '../utils/food-calculator-core.mjs';
 
 const form = document.getElementById('calcForm');
