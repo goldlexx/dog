@@ -45,8 +45,11 @@ jobs:
           npm run deploy --ignore-scripts -- --repo "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
       - name: Verify published files
         run: |
-          git fetch --no-tags origin gh-pages --depth=1
+          git fetch --no-tags origin gh-pages --depth=5
           git cat-file -e origin/gh-pages:.nojekyll
           git cat-file -e origin/gh-pages:CNAME
           git cat-file -e origin/gh-pages:index.html
           git cat-file -e origin/gh-pages:robots.txt
+      - name: Notify IndexNow about changed public pages
+        continue-on-error: true
+        run: npm run indexnow -- --ref origin/gh-pages
