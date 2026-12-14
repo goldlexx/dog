@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
+import {once} from 'node:events';
 import {createServer} from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -20,7 +21,7 @@ const server=createServer((req,res)=>{
 });
 await new Promise(resolve=>server.listen(4173,'127.0.0.1',resolve));
 const profile=fs.mkdtempSync(path.join(os.tmpdir(),'dachadog-chrome-'));
-const chrome=spawn(process.env.CHROME_BIN||'google-chrome',['--headless=new','--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--no-first-run','--no-default-browser-check','--remote-debugging-port=9222','--remote-allow-origins=*','--user-data-dir='+profile,'about:blank'],{stdio:'ignore'});
+const chrome=spawn(process.env.CHROME_BIN||'google-chrome',['--headless=new','--no-sandbox','--disable-gpu','--disable-dev-shm-usage','--no-first-run','--no-default-browser-check','--remote-debugging-port=9222','--remote-allow-origins=*','--user-data-dir='+profile,'about:blank'],{stdio:'ignore',detached:process.platform!=='win32'});
 let socket;
 let chromeError=null;
 chrome.on('error',error=>{chromeError=error;});
@@ -93,7 +94,19 @@ try{
   console.log('Browser smoke tests passed: mobile menu, carousel, back-to-top and calculator.');
 }finally{
   if(socket&&socket.readyState===WebSocket.OPEN)socket.close();
-  chrome.kill('SIGTERM');
+  const exited=()=>chrome.exitCode!==null||chrome.signalCode!==null;
+  try{
+    if(process.platform!=='win32')process.kill(-chrome.pid,'SIGTERM');
+    else chrome.kill('SIGTERM');
+  }catch{}
+  if(!exited())await Promise.race([once(chrome,'exit'),delay(2500)]);
+  if(!exited()){
+    try{
+      if(process.platform!=='win32')process.kill(-chrome.pid,'SIGKILL');
+      else chrome.kill('SIGKILL');
+    }catch{}
+    if(!exited())await Promise.race([once(chrome,'exit'),delay(1500)]);
+  }
   await new Promise(resolve=>server.close(resolve));
-  fs.rmSync(profile,{recursive:true,force:true});
+  fs.rmSync(profile,{recursive:true,force:true,maxRetries:10,retryDelay:200});
 }
