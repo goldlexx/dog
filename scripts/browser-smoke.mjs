@@ -93,13 +93,13 @@ try{
   const home=await evaluate('({title:document.title,main:!!document.querySelector("main#main-content"),skip:!!document.querySelector(".skip-link")})');
   assert.ok(home.title.includes('ДачаДог')&&home.main&&home.skip,'Home landmark or skip link missing');
   await auditAccessibility('home');
-  const analyticsBeforeInteraction=await evaluate("({stub:typeof window.ym==='function',queued:Array.isArray(window.ym.a),loaded:!!document.querySelector('script[src=\\\"https://mc.yandex.ru/metrika/tag.js\\\"]')})");
+  const analyticsBeforeInteraction=await evaluate("({stub:typeof window.ym==='function',queued:Array.isArray(window.ym.a),loaded:Array.from(document.scripts).some(script=>script.src==='https://mc.yandex.ru/metrika/tag.js')})");
   assert.ok(analyticsBeforeInteraction.stub&&analyticsBeforeInteraction.queued&&!analyticsBeforeInteraction.loaded,'Metrika must be queued but deferred before interaction');
   await evaluate("window.dispatchEvent(new Event('pointerdown'))");
-  const analyticsAfterInteraction=await evaluate("document.querySelectorAll('script[src=\\\"https://mc.yandex.ru/metrika/tag.js\\\"]').length");
+  const analyticsAfterInteraction=await evaluate("Array.from(document.scripts).filter(script=>script.src==='https://mc.yandex.ru/metrika/tag.js').length");
   assert.equal(analyticsAfterInteraction,1,'Metrika should load exactly once after the first interaction');
   await evaluate("window.dispatchEvent(new Event('keydown'))");
-  assert.equal(await evaluate("document.querySelectorAll('script[src=\\\"https://mc.yandex.ru/metrika/tag.js\\\"]').length"),1,'Metrika must not be inserted more than once');
+  assert.equal(await evaluate("Array.from(document.scripts).filter(script=>script.src==='https://mc.yandex.ru/metrika/tag.js').length"),1,'Metrika must not be inserted more than once');
   const menu=await evaluate("(()=>{const b=document.querySelector('.top__menu-toggle'),n=document.getElementById('topNav');b.click();const opened=b.getAttribute('aria-expanded')==='true'&&n.classList.contains('is-open')&&getComputedStyle(n).display!=='none';document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));return {opened,closed:b.getAttribute('aria-expanded')==='false'&&!n.classList.contains('is-open')&&document.activeElement===b};})()");
   assert.ok(menu.opened&&menu.closed,'Mobile navigation open/close failed');
   const carousel=await evaluate("(()=>{const b=document.getElementById('carouselToggle');b.click();const paused=b.getAttribute('aria-pressed')==='true'&&b.textContent.trim()==='Продолжить';b.click();return {paused,resumed:b.getAttribute('aria-pressed')==='false'&&b.textContent.trim()==='Пауза'};})()");
