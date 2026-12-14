@@ -2,13 +2,17 @@
   "name": "dogsitting",
   "version": "1.0.0",
   "description": "Лендинг ДачаДог: передержка собак за городом и в Москве.",
-  "main": "index.js",
   "scripts": {
     "build": "webpack --mode production && node scripts/cname.js",
     "dev": "webpack serve",
     "predeploy": "npm run build",
     "deploy": "gh-pages -d dist",
-    "indexnow": "node scripts/indexnow.js"
+    "indexnow": "node scripts/indexnow.js",
+    "lint": "node scripts/lint.js",
+    "test": "node --test tests/*.test.mjs",
+    "check:site": "node scripts/check-site.js",
+    "test:browser": "node scripts/browser-smoke.mjs",
+    "check": "npm run lint && npm test && npm run build && npm run check:site"
   },
   "repository": {
     "type": "git",
@@ -18,18 +22,29 @@
   "license": "ISC",
   "devDependencies": {
     "@babel/core": "^7.17.10",
+    "@babel/parser": "^7.29.11",
     "@babel/preset-env": "^7.17.10",
     "autoprefixer": "^10.4.5",
     "babel-loader": "^8.2.5",
-    "clean-webpack-plugin": "^4.0.0",
     "css-loader": "^6.7.1",
-    "cssnano": "^5.1.7",
-    "gh-pages": "^4.0.0",
+    "cssnano": "^10.1.1",
+    "gh-pages": "^6.3.0",
     "html-webpack-plugin": "^5.5.0",
     "mini-css-extract-plugin": "^2.6.0",
+    "postcss": "^8.5.32",
     "postcss-loader": "^6.2.1",
     "webpack": "^5.72.0",
-    "webpack-cli": "^4.9.2",
-    "webpack-dev-server": "^4.8.1"
+    "webpack-cli": "^7.0.2",
+    "webpack-dev-server": "^6.2.1"
+  },
+  "engines": {
+    "node": ">=22.22.3"
+  },
+  "overrides": {
+    "cross-spawn": "7.1.2",
+    "css-what": "8.1.0",
+    "node-forge": "1.4.5",
+    "terser": "5.51.3",
+    "ws": "8.23.0"
   }
 }

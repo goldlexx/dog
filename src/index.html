@@ -113,22 +113,26 @@
     <div><img src="https://mc.yandex.ru/watch/113790002" style="position:absolute; left:-9999px;" alt="" /></div>
   </noscript>
   <div class="wrapper">
-    <main class="page">
-
-      <header class="top">
+    <a class="skip-link" href="#main-content">Перейти к содержимому</a>
+    <header class="top">
         <div class="top__inner">
           <a href="/" class="top__logo">Алла <span>· ДачаДог</span></a>
-          <nav class="top__nav">
+          <nav class="top__nav" id="topNav" aria-label="Основная навигация">
             <a href="#about">Обо мне</a>
             <a href="#how">Как это работает</a>
             <a href="#price">Цены</a>
             <a href="#reviews">Отзывы</a>
             <a href="#contacts">Контакты</a>
+            <a class="top__nav-cta" href="https://max.ru/u/f9LHodD0cOLl61p4OjHwQOiZ8z8u7mE36Y0h46WpyF7qdkXm_0lUcGy-Vmo" target="_blank" rel="noopener">Написать</a>
           </nav>
           <a class="top__cta" href="https://max.ru/u/f9LHodD0cOLl61p4OjHwQOiZ8z8u7mE36Y0h46WpyF7qdkXm_0lUcGy-Vmo" target="_blank" rel="noopener">Написать</a>
+          <button class="top__menu-toggle" type="button" aria-controls="topNav" aria-expanded="false" aria-label="Открыть меню">
+            <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
+          </button>
         </div>
-      </header>
+    </header>
 
+    <main class="page" id="main-content" tabindex="-1">
       <section class="hero">
         <div class="hero__bg">
           <img src="<%=require('./img/hero-ai.webp')%>" srcset="<%=require('./img/hero-800.webp')%> 800w, <%=require('./img/hero-ai.webp')%> 1800w" sizes="100vw" alt="Собака отдыхает на деревянной террасе за городом" fetchpriority="high" width="1440" height="900">
@@ -276,11 +280,12 @@
               <h2 class="sec__title">Наши хвостики</h2>
             </div>
             <div class="car__nav">
-              <button type="button" class="car__btn" data-dir="-1" aria-label="Назад">&larr;</button>
-              <button type="button" class="car__btn" data-dir="1" aria-label="Вперёд">&rarr;</button>
+              <button type="button" class="car__btn" data-dir="-1" aria-label="Назад" aria-controls="dogGallery">&larr;</button>
+              <button type="button" class="car__btn" data-dir="1" aria-label="Вперёд" aria-controls="dogGallery">&rarr;</button>
+              <button type="button" class="car__btn car__toggle" id="carouselToggle" aria-controls="dogGallery" aria-pressed="false">Пауза</button>
             </div>
           </div>
-          <div class="car" data-car>
+          <div class="car" data-car id="dogGallery" role="region" aria-label="Фотографии собак на передержке">
 <figure class="car__slide"><img src="<%=require('./img/carousel/k-01.webp')%>" alt="Собака Жужа на передержке за городом" loading="lazy" decoding="async" width="340" height="425"></figure>
 <figure class="car__slide"><img src="<%=require('./img/carousel/k-02.webp')%>" alt="Собака Тор на передержке за городом" loading="lazy" decoding="async" width="340" height="425"></figure>
 <figure class="car__slide"><img src="<%=require('./img/carousel/k-03.webp')%>" alt="Собака Жужа на передержке за городом" loading="lazy" decoding="async" width="340" height="425"></figure>
@@ -373,7 +378,7 @@
       </section>
 
       <section class="cta" id="contacts">
-        <div class="cta__bg"><img src="<%=require('./img/ai/terrace.webp')%>" alt="" loading="lazy"></div>
+        <div class="cta__bg"><img src="<%=require('./img/ai/terrace.webp')%>" alt="" aria-hidden="true" loading="lazy"></div>
         <div class="container cta__inner">
           <h2>Напишите — отвечу быстро</h2>
           <p>Расскажите о питомце и датах. Знакомство по желанию.</p>
@@ -385,6 +390,8 @@
           </div>
         </div>
       </section>
+
+    </main>
 
       <footer class="footer">
         <div class="container footer__inner">
@@ -403,39 +410,8 @@
         </div>
       </footer>
 
-      <button type="button" class="to-top" id="toTop" aria-label="Наверх">&uarr;</button>
-
-    </main>
+      <button type="button" class="to-top" id="toTop" aria-label="Наверх" aria-hidden="true" tabindex="-1">&uarr;</button>
   </div>
-<script>
-(function(){
-  var car=document.querySelector("[data-car]"); if(!car) return;
-  var resumeT=null, paused=false;
-  var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  function step(){
-    var s=car.querySelector(".car__slide");
-    return s ? s.getBoundingClientRect().width+(parseFloat(getComputedStyle(car).columnGap)||16) : 0;
-  }
-  function pause(){ paused=true; clearTimeout(resumeT); resumeT=setTimeout(function(){paused=false;},6000); }
-  function next(){
-    if(paused) return;
-    var max=car.scrollWidth-car.clientWidth;
-    var mode=reduced?"auto":"smooth";
-    if(car.scrollLeft>=max-4){ car.scrollTo({left:0,behavior:mode}); }
-    else { car.scrollBy({left:step(),behavior:mode}); }
-  }
-  document.querySelectorAll(".car__btn").forEach(function(b){
-    b.addEventListener("click",function(){ car.scrollBy({left:step()*parseInt(b.dataset.dir,10),behavior:reduced?"auto":"smooth"}); pause(); });
-  });
-  ["pointerdown","wheel","touchstart","mouseenter","focusin"].forEach(function(ev){ car.addEventListener(ev,pause,{passive:true}); });
-  if(!reduced){
-    var timer=setInterval(next,3500);
-    document.addEventListener("visibilitychange",function(){
-      if(document.hidden){ clearInterval(timer); } else { clearInterval(timer); timer=setInterval(next,3500); }
-    });
-  }
-})();
-</script>
 <script>
 (function(){
   document.addEventListener("click", function(e){
@@ -447,14 +423,6 @@
     else if (href.indexOf("t.me") !== -1) ym(113790002, "reachGoal", "click_telegram");
     else if (href.indexOf("max.ru") !== -1) ym(113790002, "reachGoal", "click_max");
   });
-})();
-</script>
-<script>
-(function(){
-  var b=document.getElementById("toTop"); if(!b) return;
-  function toggle(){ b.classList.toggle("is-visible", window.scrollY>800); }
-  window.addEventListener("scroll",toggle,{passive:true}); toggle();
-  b.addEventListener("click",function(){ window.scrollTo({top:0,behavior:"smooth"}); });
 })();
 </script>
 <script>

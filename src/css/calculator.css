@@ -34,6 +34,7 @@
 .calc-field__label { display: block; font-size: 14px; color: var(--sage); margin-bottom: 6px; font-weight: 600; }
 .calc-field input { width: 100%; min-height: 56px; border-radius: 16px; border: 1.5px solid #8a8170; background: #fdfbf6; padding: 0 18px; font-size: 18px; font-family: inherit; color: var(--graphite); }
 .calc-field input:focus { outline: none; border-color: var(--forest); box-shadow: 0 0 0 4px rgba(47,74,58,.12); }
+.calc-field input:focus-visible, .calc-field select:focus-visible { outline: 3px solid var(--forest); outline-offset: 3px; }
 .calc-field input[aria-invalid="true"] { border-color: #b4553a; }
 .calc-hint { font-size: 14px; color: #5f6b64; margin: 6px 0 4px; }
 .calc-error { color: #a4452c; font-size: 14px; min-height: 0; margin: 4px 0 12px; }

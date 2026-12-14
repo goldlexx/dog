@@ -81,10 +81,10 @@ function mapPathToUrl(rawPath, host, key) {
     }
     return [`https://${host}/${p}`];
   }
-  if (p === 'main.js' || p === 'main.css') {
+  if (/^main(?:\.[a-f0-9]{8})?\.(?:js|css)$/i.test(p)) {
     return [`https://${host}/`];
   }
-  if (p === 'calculator.js' || p === 'calculator.css') {
+  if (/^calculator(?:\.[a-f0-9]{8})?\.(?:js|css)$/i.test(p)) {
     return [`https://${host}/tools/food-calculator/`];
   }
 

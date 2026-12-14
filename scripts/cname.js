@@ -6,6 +6,7 @@ const indexNowConfig = require('./indexnow.config.json');
 const dir = path.join(__dirname, '..', 'dist');
 fs.mkdirSync(dir, { recursive: true });
 fs.writeFileSync(path.join(dir, 'CNAME'), 'dachadog.ru\n');
+fs.copyFileSync(path.join(__dirname, '..', '.nojekyll'), path.join(dir, '.nojekyll'));
 const verification =
   '<html>\n    <head>\n        <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">\n    </head>\n' +
   '    <body>Verification: 2061106fdd976aaf</body>\n</html>\n';
@@ -23,4 +24,4 @@ fs.mkdirSync(path.join(dir, 'privacy'), { recursive: true });
 fs.copyFileSync(path.join(__dirname, '..', 'src', 'privacy.html'), path.join(dir, 'privacy', 'index.html'));
 fs.writeFileSync(path.join(dir, 'robots.txt'), 'User-agent: *\nAllow: /\n\nSitemap: https://dachadog.ru/sitemap.xml\n');
 fs.writeFileSync(path.join(dir, `${indexNowConfig.key}.txt`), indexNowConfig.key, 'utf8');
-console.log(`CNAME, verification files, ${indexNowConfig.key}.txt, sitemap.xml, og-cover.jpg, favicon.ico, 404.html and robots.txt written to dist`);
+console.log(`CNAME, .nojekyll, verification files, ${indexNowConfig.key}.txt, sitemap.xml, og-cover.jpg, favicon.ico, 404.html and robots.txt written to dist`);
