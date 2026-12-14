@@ -20,7 +20,7 @@ jobs:
   lighthouse:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Checkout audit reporter
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -41,10 +41,29 @@ jobs:
       - name: Audit homepage (mobile)
         env:
           CHROME_BIN: ${{ steps.chrome.outputs.chrome-path }}
-        run: npx --yes lighthouse@13.8.0 https://dachadog.ru/ --chrome-path="$CHROME_BIN" --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --only-categories=performance,accessibility,best-practices,seo --output=json --output-path="$RUNNER_TEMP/home.json" --quiet
+        run: npx --yes lighthouse@13.8.0 https://dachadog.ru/ --chrome-path="$CHROME_BIN" --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --only-categories=performance,accessibility,best-practices,seo --output=json --output-path="$RUNNER_TEMP/home-mobile.json" --quiet
       - name: Audit food calculator (mobile)
         env:
           CHROME_BIN: ${{ steps.chrome.outputs.chrome-path }}
-        run: npx --yes lighthouse@13.8.0 https://dachadog.ru/tools/food-calculator/ --chrome-path="$CHROME_BIN" --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --only-categories=performance,accessibility,best-practices,seo --output=json --output-path="$RUNNER_TEMP/calculator.json" --quiet
-      - name: Publish scorecard
-        run: node scripts/summarize-lighthouse.mjs "$RUNNER_TEMP/home.json" "$RUNNER_TEMP/calculator.json" | tee -a "$GITHUB_STEP_SUMMARY"
+        run: npx --yes lighthouse@13.8.0 https://dachadog.ru/tools/food-calculator/ --chrome-path="$CHROME_BIN" --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --only-categories=performance,accessibility,best-practices,seo --output=json --output-path="$RUNNER_TEMP/calculator-mobile.json" --quiet
+      - name: Audit homepage (desktop)
+        env:
+          CHROME_BIN: ${{ steps.chrome.outputs.chrome-path }}
+        run: npx --yes lighthouse@13.8.0 https://dachadog.ru/ --preset=desktop --chrome-path="$CHROME_BIN" --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --only-categories=performance,accessibility,best-practices,seo --output=json --output-path="$RUNNER_TEMP/home-desktop.json" --quiet
+      - name: Audit food calculator (desktop)
+        env:
+          CHROME_BIN: ${{ steps.chrome.outputs.chrome-path }}
+        run: npx --yes lighthouse@13.8.0 https://dachadog.ru/tools/food-calculator/ --preset=desktop --chrome-path="$CHROME_BIN" --chrome-flags="--headless --no-sandbox --disable-dev-shm-usage" --only-categories=performance,accessibility,best-practices,seo --output=json --output-path="$RUNNER_TEMP/calculator-desktop.json" --quiet
+      - name: Publish detailed scorecard
+        run: node scripts/summarize-lighthouse.mjs "$RUNNER_TEMP/home-mobile.json" "$RUNNER_TEMP/calculator-mobile.json" "$RUNNER_TEMP/home-desktop.json" "$RUNNER_TEMP/calculator-desktop.json" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Upload Lighthouse reports
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lighthouse-reports-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/home-mobile.json
+            ${{ runner.temp }}/calculator-mobile.json
+            ${{ runner.temp }}/home-desktop.json
+            ${{ runner.temp }}/calculator-desktop.json
+          if-no-files-found: error
+          retention-days: 7
