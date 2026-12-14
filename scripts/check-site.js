@@ -58,9 +58,11 @@ for(const page of pages){
   const meta=(name,attribute='name')=>tags(html).find(tag=>/^<meta\b/i.test(tag)&&attr(tag,attribute)===name);
   const cspTag=meta('Content-Security-Policy','http-equiv');
   const csp=attr(cspTag||'','content')||'';
-  const imgSrc=(csp.split(';').map(directive=>directive.trim()).find(directive=>directive.startsWith('img-src '))||'').slice(8).trim().split(' ');
-  for(const host of ['https://mc.yandex.ru','https://mc.yandex.com']){
-    if(!imgSrc.includes(host))fail(page.file+': img-src does not allow '+host);
+  if(page.route!=='/privacy/'){
+    const imgSrc=(csp.split(';').map(directive=>directive.trim()).find(directive=>directive.startsWith('img-src '))||'').slice(8).trim().split(' ');
+    for(const host of ['https://mc.yandex.ru','https://mc.yandex.com']){
+      if(!imgSrc.includes(host))fail(page.file+': img-src does not allow '+host);
+    }
   }
   for(const directive of ["default-src 'self'","base-uri 'self'","object-src 'none'","script-src 'self'","style-src 'self'"]){
     if(!csp.includes(directive))fail(page.file+': CSP is missing '+directive);
