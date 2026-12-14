@@ -20,13 +20,13 @@ function loadMetrika() {
 }
 
 function loadMetrikaOnInteraction() {
-  ['pointerdown', 'keydown', 'touchstart'].forEach((eventName) => {
+  ['pointerdown', 'keydown', 'touchstart', 'wheel'].forEach((eventName) => {
     window.removeEventListener(eventName, loadMetrikaOnInteraction, true);
   });
   loadMetrika();
 }
 
-['pointerdown', 'keydown', 'touchstart'].forEach((eventName) => {
+['pointerdown', 'keydown', 'touchstart', 'wheel'].forEach((eventName) => {
   window.addEventListener(eventName, loadMetrikaOnInteraction, {
     once: true,
     passive: true,
