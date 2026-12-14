@@ -1,5 +1,4 @@
 export default {
-  files: ['src/css/**/*.css'],
   rules: {
     'at-rule-no-unknown': true,
     'block-no-empty': true,

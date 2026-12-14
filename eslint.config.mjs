@@ -33,7 +33,7 @@ export default [
   },
   {
     files: ['scripts/**/*.{js,mjs}', 'tests/**/*.mjs', '*.js'],
-    languageOptions: { ecmaVersion: 'latest', sourceType: 'unambiguous', globals: nodeGlobals },
+    languageOptions: { ecmaVersion: 'latest', sourceType: 'module', globals: nodeGlobals },
     rules: sharedRules
   }
 ];
