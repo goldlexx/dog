@@ -51,7 +51,8 @@ jobs:
       - name: Run browser smoke tests
         env:
           CHROME_BIN: ${{ steps.chrome.outputs.chrome-path }}
-        run: npm run test:browser      - name: Commit refreshed lockfile
+        run: npm run test:browser
+      - name: Commit refreshed lockfile
         if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
         run: |
           if ! git diff --quiet -- package-lock.json; then
