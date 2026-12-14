@@ -95,6 +95,9 @@ for(const match of sitemap.matchAll(/<loc>\s*([^<]+)\s*<\/loc>/gi)){
 }
 if(!read('robots.txt').includes('https://dachadog.ru/sitemap.xml'))fail('robots.txt has no sitemap reference');
 if(!fs.existsSync(path.join(dist,'.nojekyll')))fail('dist/.nojekyll missing');
+for(const name of ['favicon.svg','favicon.ico','apple-touch-icon.png']){
+  if(!fs.existsSync(path.join(dist,name)))fail('favicon asset missing: '+name);
+}
 const files=fs.readdirSync(dist);
 for(const pattern of [/^main\.[a-f0-9]{8}\.js$/i,/^main\.[a-f0-9]{8}\.css$/i,/^calculator\.[a-f0-9]{8}\.js$/i,/^calculator\.[a-f0-9]{8}\.css$/i]){
   if(!files.some(name=>pattern.test(name)))fail('hashed asset missing: '+pattern);
