@@ -112,6 +112,24 @@ try{
   assert.ok(await evaluate("(()=>{const b=document.getElementById('toTop');return b.getAttribute('aria-hidden')==='true'&&b.tabIndex===-1&&document.activeElement.id==='main-content';})()"),'Back-to-top focus handling failed');
   await navigate('http://127.0.0.1:4173/tools/food-calculator/');
   await auditAccessibility('food calculator');
+  // Reproduce navigation from the bottom of the mobile wizard, with the
+  // progress row above the viewport. All successful step changes restore it.
+  const progressVisible = "(()=>{const card=document.querySelector('.calc-card').getBoundingClientRect(),progress=document.querySelector('.calc-progress').getBoundingClientRect(),legend=document.querySelector('.calc-step.is-active legend').getBoundingClientRect();return card.top>=0&&card.top<=24&&progress.top>=0&&progress.bottom<=innerHeight&&legend.bottom<=innerHeight;})()";
+  async function navigateCalculatorStep(from, to, action) {
+    const selector = '[data-step="' + from + '"] [data-' + action + ']';
+    await evaluate("(()=>{const p=document.querySelector('.calc-progress');window.scrollTo({top:p.getBoundingClientRect().bottom+scrollY+20,behavior:'instant'});})()");
+    assert.ok(await evaluate("document.querySelector('.calc-progress').getBoundingClientRect().bottom<0"),'Progress should be above viewport before changing step');
+    await evaluate("document.querySelector("+JSON.stringify(selector)+").click()");
+    await waitUntil(()=>evaluate(progressVisible),'calculator progress visible after step '+from+' to '+to);
+    assert.ok(await evaluate("document.querySelector('[data-step-dot="+to+"]').getAttribute('aria-current')==='step'"),'Progress indicator did not update');
+  }
+  await evaluate("document.getElementById('weight').value='10'");
+  await navigateCalculatorStep(1,2,'next');
+  await navigateCalculatorStep(2,3,'next');
+  await navigateCalculatorStep(3,2,'back');
+  await navigateCalculatorStep(2,1,'back');
+  console.log('Mobile calculator: progress visible after all forward and backward step transitions.');
+
   const result=await evaluate("(()=>{const f=document.getElementById('calcForm'),w=document.getElementById('weight');w.value='10';w.dispatchEvent(new Event('input',{bubbles:true}));f.querySelector('[data-step=\"1\"] [data-next]').click();f.querySelector('[data-step=\"2\"] [data-back]').click();const focusReturned=document.activeElement===w;f.querySelector('[data-step=\"1\"] [data-next]').click();f.querySelector('[data-step=\"2\"] [data-next]').click();const k=document.getElementById('kcal');k.value='350';k.dispatchEvent(new Event('input',{bubbles:true}));f.requestSubmit();return {focusReturned,visible:!document.getElementById('result').hidden,grams:document.getElementById('resGrams').textContent,daily:document.getElementById('stayDaily').getAttribute('aria-describedby').includes('stayError'),days:document.getElementById('stayDays').getAttribute('aria-describedby').includes('stayError')};})()");
   assert.ok(result.focusReturned&&result.visible&&result.grams==='180','Calculator flow or result failed');
   assert.ok(result.daily&&result.days,'Stay calculator validation descriptions missing');
