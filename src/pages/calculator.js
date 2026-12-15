@@ -37,6 +37,14 @@ function showStep(n, focusFirst = false) {
   });
   const first = steps[n - 1].querySelector('input:not([type=hidden]), button');
   if (first && focusFirst) first.focus({ preventScroll: true });
+
+  // On narrow screens the next step can be shorter than the previous one.
+  // Align the card, not the focused input, so its title and progress stay visible.
+  if (focusFirst && window.matchMedia('(max-width: 1024px)').matches) {
+    const card = form.closest('.calc-card');
+    const top = card.getBoundingClientRect().top + window.scrollY - 16;
+    window.scrollTo({ top: Math.max(0, top), behavior: 'instant' });
+  }
 }
 
 // Explicit mapping keeps each error connected to its field and preserves its hint.
@@ -183,7 +191,7 @@ document.getElementById('redo').addEventListener('click', () => {
   document.getElementById('resultPreview').hidden = false;
   document.querySelector('.calc-grid').classList.remove('has-result');
   showStep(1, true);
-  scrollToCalculator();
+  if (!window.matchMedia('(max-width: 1024px)').matches) scrollToCalculator();
 });
 
 document.getElementById('resetCalc').addEventListener('click', () => {
@@ -206,7 +214,7 @@ document.getElementById('resetCalc').addEventListener('click', () => {
   stayCopyStatus.textContent = '';
   updateStayEstimate();
   showStep(1, true);
-  scrollToCalculator();
+  if (!window.matchMedia('(max-width: 1024px)').matches) scrollToCalculator();
 });
 
 // Enter advances through the wizard instead of submitting the whole form from step 1 or 2.
