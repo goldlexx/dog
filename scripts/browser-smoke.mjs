@@ -102,6 +102,8 @@ try{
   assert.equal(await evaluate("Array.from(document.scripts).filter(script=>script.src==='https://mc.yandex.ru/metrika/tag.js').length"),1,'Metrika must not be inserted more than once');
   const menu=await evaluate("(()=>{const b=document.querySelector('.top__menu-toggle'),n=document.getElementById('topNav');b.click();const opened=b.getAttribute('aria-expanded')==='true'&&n.classList.contains('is-open')&&getComputedStyle(n).display!=='none';document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));return {opened,closed:b.getAttribute('aria-expanded')==='false'&&!n.classList.contains('is-open')&&document.activeElement===b};})()");
   assert.ok(menu.opened&&menu.closed,'Mobile navigation open/close failed');
+  const calculatorMenuLink=await evaluate("(()=>{const b=document.querySelector('.top__menu-toggle');b.click();const a=document.querySelector('#topNav .top__nav-mobile');const result={visible:!!a&&a.getClientRects().length>0,label:a?.textContent.trim(),href:a?.getAttribute('href'),last:a?.nextElementSibling?.classList.contains('top__nav-cta')};b.click();return result;})()");
+  assert.deepEqual(calculatorMenuLink,{visible:true,label:'Калькулятор корма',href:'/tools/food-calculator/',last:true},'Mobile calculator menu link missing or misplaced');
   const carousel=await evaluate("(()=>{const b=document.getElementById('carouselToggle');b.click();const paused=b.getAttribute('aria-pressed')==='true'&&b.textContent.trim()==='Продолжить';b.click();return {paused,resumed:b.getAttribute('aria-pressed')==='false'&&b.textContent.trim()==='Пауза'};})()");
   assert.ok(carousel.paused&&carousel.resumed,'Carousel pause/resume failed');
   // Preserve the original gallery geometry and verify every per-photo focal point.
@@ -116,6 +118,7 @@ try{
   await waitUntil(()=>evaluate(mobileTopHidden),'back-to-top absent on mobile after scrolling');
   await send('Emulation.setDeviceMetricsOverride',{width:1280,height:900,deviceScaleFactor:1,mobile:false});
   await waitUntil(()=>evaluate("matchMedia('(min-width: 1025px)').matches"),'desktop viewport');
+  assert.ok(await evaluate("document.querySelector('#topNav .top__nav-mobile').getClientRects().length===0"),'Calculator menu link must remain hidden on desktop');
   await evaluate('window.scrollTo({top:document.documentElement.scrollHeight,behavior:"instant"})');
   await waitUntil(()=>evaluate("document.getElementById('toTop').classList.contains('is-visible')"),'visible desktop back-to-top');
   // Fixed elements align to the layout viewport, which excludes classic scrollbars.
@@ -125,7 +128,12 @@ try{
   await waitUntil(()=>evaluate('window.scrollY<10'),'scroll to top');
   assert.ok(await evaluate("(()=>{const b=document.getElementById('toTop');return b.getAttribute('aria-hidden')==='true'&&b.tabIndex===-1&&document.activeElement.id==='main-content';})()"),'Back-to-top focus handling failed');
   await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
-  await navigate('http://127.0.0.1:4173/tools/food-calculator/');
+  await waitUntil(()=>evaluate("matchMedia('(max-width: 768px)').matches"),'mobile viewport restored');
+  await evaluate("document.querySelector('.top__menu-toggle').click()");
+  assert.ok(await evaluate("document.querySelector('#topNav .top__nav-mobile').getClientRects().length>0"),'Calculator menu link must be visible before navigation');
+  await evaluate("document.querySelector('#topNav .top__nav-mobile').click();true");
+  await waitUntil(()=>evaluate("location.pathname==='/tools/food-calculator/'&&document.readyState==='complete'&&!!document.getElementById('calcForm')"),'calculator opens from mobile menu');
+  await delay(250);
   await auditAccessibility('food calculator');
   // Reproduce navigation from the bottom of the mobile wizard, with the
   // progress row above the viewport. All successful step changes restore it.

@@ -10,7 +10,7 @@
 .top__menu-toggle[aria-expanded="true"] span:first-child { transform: translateY(7px) rotate(45deg); }
 .top__menu-toggle[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
 .top__menu-toggle[aria-expanded="true"] span:last-child { transform: translateY(-7px) rotate(-45deg); }
-.top__nav-cta { display: none; }
+.top__nav-cta, .top__nav-mobile { display: none; }
 
 .hero { position: relative; min-height: 100vh; min-height: 100svh; display: flex; align-items: center; color: #fff; overflow: hidden; }
 .hero__bg { position: absolute; inset: 0; z-index: -2; }
@@ -40,6 +40,7 @@
   .top__nav a { padding: 12px 14px; border-radius: 10px; color: #1f2a24; opacity: 1; }
   .top__nav a:hover { background: #f6f3ec; }
   .top__nav a:focus-visible { outline-color: #2f4a3a; }
+  .top__nav .top__nav-mobile { display: block; }
   .top__nav .top__nav-cta { display: block; margin-top: 4px; background: #2f4a3a; color: #fff; text-align: center; }
   .hero__inner { padding: 110px 18px 60px; }
   .hero::before { background: linear-gradient(180deg, rgba(20,35,28,.45) 0%, rgba(20,35,28,.8) 100%); }
