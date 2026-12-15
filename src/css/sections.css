@@ -139,6 +139,8 @@
 .route__step { background: #fff; border-radius: 20px; padding: 24px 22px; box-shadow: 0 6px 24px rgba(31,42,36,.06); }
 .route__n { display: inline-flex; width: 36px; height: 36px; align-items: center; justify-content: center; border-radius: 50%; background: #557460; color: #fff; font-weight: 700; margin-bottom: 12px; }
 .route__step p { font-size: 15px; line-height: 1.55; color: #3d4a43; }
+.route__city { margin-top: 20px; }
+.route__city h3 { font-size: 17px; line-height: 1.4; color: #1f2a24; margin-bottom: 8px; }
 @media (max-width: 768px) { .route__steps { grid-template-columns: 1fr; } }
 
 

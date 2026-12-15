@@ -93,6 +93,9 @@ try{
   const home=await evaluate('({title:document.title,main:!!document.querySelector("main#main-content"),skip:!!document.querySelector(".skip-link")})');
   assert.ok(home.title.includes('ДачаДог')&&home.main&&home.skip,'Home landmark or skip link missing');
   await auditAccessibility('home');
+  const routeCityLayout = "(()=>{const city=document.querySelector('.route__city'),steps=document.querySelector('.route__steps'),card=steps.lastElementChild,s=getComputedStyle(city),r=city.getBoundingClientRect(),p=steps.getBoundingClientRect();return {gap:r.top-p.bottom,aligned:Math.abs(r.left-p.left)<1&&Math.abs(r.width-p.width)<1,sameBackground:s.backgroundColor===getComputedStyle(card).backgroundColor,sameRadius:s.borderRadius===getComputedStyle(card).borderRadius,heading:city.querySelector('h3')?.textContent.trim(),steps:steps.children.length};})()";
+  const mobileRoute = await evaluate(routeCityLayout);
+  assert.ok(Math.abs(mobileRoute.gap-20)<1&&mobileRoute.aligned&&mobileRoute.sameBackground&&mobileRoute.sameRadius&&mobileRoute.heading==='Передержка в Москве'&&mobileRoute.steps===3,'City boarding card layout must match the existing route cards: '+JSON.stringify(mobileRoute));
   const analyticsBeforeInteraction=await evaluate("({stub:typeof window.ym==='function',queued:Array.isArray(window.ym.a),loaded:Array.from(document.scripts).some(script=>script.src==='https://mc.yandex.ru/metrika/tag.js')})");
   assert.ok(analyticsBeforeInteraction.stub&&analyticsBeforeInteraction.queued&&!analyticsBeforeInteraction.loaded,'Metrika must be queued but deferred before interaction');
   await evaluate("window.dispatchEvent(new Event('pointerdown'))");
@@ -129,6 +132,8 @@ try{
   await waitUntil(()=>evaluate(mobileTopHidden),'back-to-top absent on mobile after scrolling');
   await send('Emulation.setDeviceMetricsOverride',{width:1280,height:900,deviceScaleFactor:1,mobile:false});
   await waitUntil(()=>evaluate("matchMedia('(min-width: 1025px)').matches"),'desktop viewport');
+  const desktopRoute = await evaluate(routeCityLayout);
+  assert.ok(Math.abs(desktopRoute.gap-20)<1&&desktopRoute.aligned&&desktopRoute.sameBackground&&desktopRoute.sameRadius&&desktopRoute.steps===3,'City boarding card must align beneath the desktop route grid: '+JSON.stringify(desktopRoute));
   assert.ok(await evaluate("document.querySelector('#topNav .top__nav-mobile').getClientRects().length===0"),'Calculator menu link must remain hidden on desktop');
   await evaluate('window.scrollTo({top:document.documentElement.scrollHeight,behavior:"instant"})');
   await waitUntil(()=>evaluate("document.getElementById('toTop').classList.contains('is-visible')"),'visible desktop back-to-top');
