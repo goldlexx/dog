@@ -104,6 +104,12 @@ try{
   assert.ok(menu.opened&&menu.closed,'Mobile navigation open/close failed');
   const carousel=await evaluate("(()=>{const b=document.getElementById('carouselToggle');b.click();const paused=b.getAttribute('aria-pressed')==='true'&&b.textContent.trim()==='Продолжить';b.click();return {paused,resumed:b.getAttribute('aria-pressed')==='false'&&b.textContent.trim()==='Пауза'};})()");
   assert.ok(carousel.paused&&carousel.resumed,'Carousel pause/resume failed');
+  // Preserve the original gallery geometry and verify every per-photo focal point.
+  const galleryCrop = await evaluate("Array.from(document.querySelectorAll('#dogGallery .car__slide')).map(slide=>{const img=slide.querySelector('img'),s=getComputedStyle(img),r=img.getBoundingClientRect();return {position:s.objectPosition,expected:'50% '+(slide.dataset.cropY||'50')+'%',fit:s.objectFit,width:r.width,height:r.height,slideWidth:slide.getBoundingClientRect().width};})");
+  assert.equal(galleryCrop.length,49,'All original gallery photos must remain');
+  assert.ok(galleryCrop.every(c=>c.fit==='cover'&&c.position===c.expected&&Math.abs(c.width-c.slideWidth)<1&&Math.abs(c.height-galleryCrop[0].height)<1),'Gallery crop or card geometry mismatch: '+JSON.stringify(galleryCrop.filter(c=>c.fit!=='cover'||c.position!==c.expected||Math.abs(c.width-c.slideWidth)>=1||Math.abs(c.height-galleryCrop[0].height)>=1)));
+  assert.equal(galleryCrop.filter(c=>c.expected!=='50% 50%').length,41,'All reviewed focal points must be applied');
+
   await evaluate('window.scrollTo({top:document.documentElement.scrollHeight,behavior:"auto"})');
   await delay(150);
   const mobileTopHidden = "(()=>{const b=document.getElementById('toTop');return scrollY>800&&getComputedStyle(b).display==='none'&&!b.classList.contains('is-visible')&&b.getAttribute('aria-hidden')==='true'&&b.tabIndex===-1;})()";

@@ -85,6 +85,26 @@
 .car::-webkit-scrollbar { display: none; }
 .car__slide { flex: 0 0 340px; margin: 0; scroll-snap-align: start; }
 .car__slide img { width: 100%; aspect-ratio: 4/5; object-fit: cover; border-radius: 22px; display: block; }
+/* Individual focal points preserve embedded dog names without changing card size or cover. */
+.car__slide[data-crop-y="42"] img { object-position: center 42%; }
+.car__slide[data-crop-y="45"] img { object-position: center 45%; }
+.car__slide[data-crop-y="55"] img { object-position: center 55%; }
+.car__slide[data-crop-y="60"] img { object-position: center 60%; }
+.car__slide[data-crop-y="65"] img { object-position: center 65%; }
+.car__slide[data-crop-y="70"] img { object-position: center 70%; }
+.car__slide[data-crop-y="74"] img { object-position: center 74%; }
+.car__slide[data-crop-y="75"] img { object-position: center 75%; }
+.car__slide[data-crop-y="76"] img { object-position: center 76%; }
+.car__slide[data-crop-y="77"] img { object-position: center 77%; }
+.car__slide[data-crop-y="80"] img { object-position: center 80%; }
+.car__slide[data-crop-y="83"] img { object-position: center 83%; }
+.car__slide[data-crop-y="85"] img { object-position: center 85%; }
+.car__slide[data-crop-y="88"] img { object-position: center 88%; }
+.car__slide[data-crop-y="90"] img { object-position: center 90%; }
+.car__slide[data-crop-y="92"] img { object-position: center 92%; }
+.car__slide[data-crop-y="94"] img { object-position: center 94%; }
+.car__slide[data-crop-y="96"] img { object-position: center 96%; }
+.car__slide[data-crop-y="98"] img { object-position: center 98%; }
 @media (max-width: 640px) {
   .car__head { flex-direction: column; align-items: flex-start; }
   .car__slide { flex-basis: 78vw; }
