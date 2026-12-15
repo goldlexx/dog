@@ -107,9 +107,13 @@ try{
   await evaluate('window.scrollTo({top:document.documentElement.scrollHeight,behavior:"auto"})');
   await delay(150);
   assert.ok(await evaluate("(()=>{const b=document.getElementById('toTop');return b.classList.contains('is-visible')&&b.getAttribute('aria-hidden')==='false'&&b.tabIndex===0;})()"),'Back-to-top did not become accessible');
+  assert.ok(await evaluate("(()=>{const r=document.getElementById('toTop').getBoundingClientRect();return Math.abs(r.left-16)<1&&Math.abs(innerHeight-r.bottom-16)<1;})()"),'Mobile back-to-top must be in the lower left');
   await evaluate('document.getElementById("toTop").focus();document.getElementById("toTop").click()');
   await waitUntil(()=>evaluate('window.scrollY<10'),'scroll to top');
   assert.ok(await evaluate("(()=>{const b=document.getElementById('toTop');return b.getAttribute('aria-hidden')==='true'&&b.tabIndex===-1&&document.activeElement.id==='main-content';})()"),'Back-to-top focus handling failed');
+  await send('Emulation.setDeviceMetricsOverride',{width:1280,height:900,deviceScaleFactor:1,mobile:false});
+  await waitUntil(()=>evaluate("(()=>{const r=document.getElementById('toTop').getBoundingClientRect();return Math.abs(innerWidth-r.right-16)<1&&Math.abs(innerHeight-r.bottom-16)<1;})()"),'desktop back-to-top on the lower right');
+  await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
   await navigate('http://127.0.0.1:4173/tools/food-calculator/');
   await auditAccessibility('food calculator');
   // Reproduce navigation from the bottom of the mobile wizard, with the
