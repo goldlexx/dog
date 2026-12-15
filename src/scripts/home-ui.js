@@ -85,14 +85,17 @@ const toTop=document.getElementById('toTop');
 const mainContent=document.getElementById('main-content');
 if(toTop){
   const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const mobileViewport=window.matchMedia('(max-width: 768px), (max-width: 1024px) and (pointer: coarse)');
   function updateToTop(){
-    const visible=window.scrollY>800;
+    const visible=!mobileViewport.matches&&window.scrollY>800;
     toTop.classList.toggle('is-visible',visible);
     toTop.tabIndex=visible?0:-1;
     toTop.setAttribute('aria-hidden',String(!visible));
     if(!visible&&document.activeElement===toTop&&mainContent)mainContent.focus({preventScroll:true});
   }
   window.addEventListener('scroll',updateToTop,{passive:true});
+  if(typeof mobileViewport.addEventListener==='function')mobileViewport.addEventListener('change',updateToTop);
+  else if(typeof mobileViewport.addListener==='function')mobileViewport.addListener(updateToTop);
   updateToTop();
   toTop.addEventListener('click',()=>window.scrollTo({top:0,behavior:reducedMotion?'auto':'smooth'}));
 }

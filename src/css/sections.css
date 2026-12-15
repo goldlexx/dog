@@ -98,7 +98,7 @@
 .to-top.is-visible { opacity: 1; visibility: visible; pointer-events: auto; }
 /* Keep clear of the browser's own right-hand scroll-to-top button on phones. */
 @media (max-width: 768px), (max-width: 1024px) and (pointer: coarse) {
-  .to-top { right: auto; left: 16px; }
+  .to-top { display: none; }
 }
 .car__toggle[hidden] { display: none; }
 
