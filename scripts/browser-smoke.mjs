@@ -121,7 +121,7 @@ try{
     assert.ok(await evaluate("document.querySelector('.calc-progress').getBoundingClientRect().bottom<0"),'Progress should be above viewport before changing step');
     await evaluate("document.querySelector("+JSON.stringify(selector)+").click()");
     await waitUntil(()=>evaluate(progressVisible),'calculator progress visible after step '+from+' to '+to);
-    assert.ok(await evaluate("document.querySelector('[data-step-dot="+to+"]').getAttribute('aria-current')==='step'"),'Progress indicator did not update');
+    assert.equal(await evaluate("document.querySelector('.calc-progress [aria-current]').dataset.stepDot"),String(to),'Progress indicator did not update');
   }
   await evaluate("document.getElementById('weight').value='10'");
   await navigateCalculatorStep(1,2,'next');
