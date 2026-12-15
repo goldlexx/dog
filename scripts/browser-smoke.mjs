@@ -112,7 +112,12 @@ try{
   await waitUntil(()=>evaluate('window.scrollY<10'),'scroll to top');
   assert.ok(await evaluate("(()=>{const b=document.getElementById('toTop');return b.getAttribute('aria-hidden')==='true'&&b.tabIndex===-1&&document.activeElement.id==='main-content';})()"),'Back-to-top focus handling failed');
   await send('Emulation.setDeviceMetricsOverride',{width:1280,height:900,deviceScaleFactor:1,mobile:false});
-  await waitUntil(()=>evaluate("(()=>{const r=document.getElementById('toTop').getBoundingClientRect();return Math.abs(innerWidth-r.right-16)<1&&Math.abs(innerHeight-r.bottom-16)<1;})()"),'desktop back-to-top on the lower right');
+  await waitUntil(()=>evaluate("matchMedia('(min-width: 1025px)').matches"),'desktop viewport');
+  await evaluate('window.scrollTo({top:document.documentElement.scrollHeight,behavior:"instant"})');
+  await waitUntil(()=>evaluate("document.getElementById('toTop').classList.contains('is-visible')"),'visible desktop back-to-top');
+  // Fixed elements align to the layout viewport, which excludes classic scrollbars.
+  const desktopTop = await evaluate("(()=>{const b=document.getElementById('toTop'),r=b.getBoundingClientRect(),v=document.documentElement,s=getComputedStyle(b);return {right:v.clientWidth-r.right,bottom:v.clientHeight-r.bottom,cssRight:s.right,cssBottom:s.bottom,viewport:v.clientWidth,innerWidth:innerWidth};})()");
+  assert.ok(Math.abs(desktopTop.right-16)<1&&Math.abs(desktopTop.bottom-16)<1&&desktopTop.cssRight==='16px'&&desktopTop.cssBottom==='16px','Desktop back-to-top must be in the lower right: '+JSON.stringify(desktopTop));
   await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
   await navigate('http://127.0.0.1:4173/tools/food-calculator/');
   await auditAccessibility('food calculator');
