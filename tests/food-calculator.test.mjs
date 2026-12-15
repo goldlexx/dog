@@ -28,11 +28,23 @@ test('stay calculator returns total with reserve and per-meal amount',()=>{
   assert.deepEqual(calculateStayFood(180,7,10,2),{base:1260,extra:126,total:1386,perMeal:90});
 });
 test('stay calculator handles zero reserve and maximum duration',()=>{
-  assert.deepEqual(calculateStayFood(1,90,0,4),{base:90,extra:0,total:90,perMeal:1});
+  assert.deepEqual(calculateStayFood(1,90,0,4),{base:90,extra:0,total:90,perMeal:0.25});
 });
 test('stay calculator rejects invalid values',()=>{
   assert.throws(()=>calculateStayFood(0,7,10,2),RangeError);
   assert.throws(()=>calculateStayFood(180,91,10,2),RangeError);
   assert.throws(()=>calculateStayFood(180,7,7,2),RangeError);
   assert.throws(()=>calculateStayFood(180,7,10,0),RangeError);
+});
+
+test('stay portions do not round up and exceed the packed amount',()=>{
+  const result=calculateStayFood(101,10,0,3);
+  assert.equal(result.total,1010);
+  assert.ok(Math.abs(result.perMeal*3*10-result.total)<1e-9);
+  assert.equal(calculateStayFood(155,7,10,2).perMeal,77.5);
+});
+test('manual portion and recommended portion yield distinct totals',()=>{
+  assert.equal(computeFood(8.5,'normal',360).grams,155);
+  assert.equal(calculateStayFood(220,7,10,2).total,1694);
+  assert.equal(calculateStayFood(155,7,10,2).total,1194);
 });

@@ -22,5 +22,5 @@ export function calculateStayFood(daily,days,reserve,meals){
   const base=daily*days;
   const extra=Math.ceil(base*reserve/100);
   const total=Math.ceil(base+extra);
-  return {base,extra,total,perMeal:Math.ceil(daily/meals)};
+  return {base,extra,total,perMeal:daily/meals};
 }

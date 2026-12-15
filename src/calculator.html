@@ -97,7 +97,8 @@
             </ol>
 
             <form id="calcForm" novalidate>
-              <fieldset class="calc-step is-active" data-step="1">
+              <p class="calc-hint" id="calcUnavailable">Для расчёта необходим JavaScript. Если калькулятор не загрузился, обновите страницу.</p>
+              <fieldset disabled class="calc-step is-active" data-step="1">
                 <legend class="calc-step__legend">Сколько весит собака?</legend>
                 <label class="calc-field">
                   <span class="calc-field__label">Вес, кг</span>
@@ -120,7 +121,7 @@
                 </div>
               </fieldset>
 
-              <fieldset class="calc-step" data-step="2">
+              <fieldset disabled class="calc-step" data-step="2">
                 <legend class="calc-step__legend">Насколько активна собака?</legend>
                 <div class="calc-options calc-options--stack" role="radiogroup" aria-label="Активность">
                   <label class="calc-option"><input type="radio" name="activity" value="calm"><span><b>Спокойная</b> — короткие прогулки, в основном лежит</span></label>
@@ -133,7 +134,7 @@
                 </div>
               </fieldset>
 
-              <fieldset class="calc-step" data-step="3">
+              <fieldset disabled class="calc-step" data-step="3">
                 <legend class="calc-step__legend">Какой корм даёте?</legend>
                 <label class="calc-field">
                   <span class="calc-field__label">Калорийность, ккал на 100 г</span>
@@ -169,12 +170,12 @@
               <div><dt>Энергия в сутки</dt><dd><span id="resKcal">0</span> ккал</dd></div>
               <div><dt>Покой (RER)</dt><dd><span id="resRer">0</span> ккал</dd></div>
             </dl>
-            <p class="calc-result__note calc-result__senior" id="seniorNote" hidden><span class="calc-note-full">Для собак старше 8 лет расчёт условный: потребность в энергии у пожилых собак часто ниже, и норму лучше согласовать с ветеринаром.</span><span class="calc-note-compact"><strong>Для собак 8+ лет</strong><br>Расчёт ориентировочный — норму лучше согласовать с ветеринаром.</span></p>
+            <p class="calc-result__note calc-result__senior" id="seniorNote" hidden><span class="calc-note-full">Для собак от 8 лет расчёт условный: потребность в энергии у пожилых собак часто ниже, и норму лучше согласовать с ветеринаром.</span><span class="calc-note-compact"><strong>Для собак от 8 лет</strong><br>Расчёт ориентировочный — норму лучше согласовать с ветеринаром.</span></p>
             <p class="calc-result__note"><span class="calc-note-full">Это стандартная формула, а не назначение. Корректируйте норму по весу собаки: если она худеет или полнеет, значит, порция не подходит.</span><span class="calc-note-compact">Следите за весом собаки и корректируйте порцию при необходимости.</span></p>
             <div class="calc-actions">
               <button type="button" class="calc-btn calc-btn--ghost" id="redo">Изменить данные</button>
               <button type="button" class="calc-btn calc-btn--ghost" id="resetCalc">Начать заново</button>
-              <a class="calc-btn calc-btn--primary" href="#stay-calculator">Посчитать на передержку</a>
+              <button class="calc-btn calc-btn--primary" type="button" id="useCalculatedPortion">Подставить порцию на передержку</button>
               <a class="calc-btn calc-btn--ghost" href="https://max.ru/u/f9LHodD0cOLl61p4OjHwQOiZ8z8u7mE36Y0h46WpyF7qdkXm_0lUcGy-Vmo" target="_blank" rel="noopener">Написать Алле</a>
             </div>
           </aside>
@@ -190,18 +191,18 @@
           </div>
           <div class="stay-calc-card">
             <div class="stay-calc-fields">
-              <label class="calc-field"><span class="calc-field__label">Суточная порция, г</span><input id="stayDaily" type="text" inputmode="decimal" value="180" autocomplete="off" aria-describedby="stayDailyHint stayError"><small id="stayDailyHint">Используйте норму, которую ест ваша собака.</small></label>
-              <label class="calc-field"><span class="calc-field__label">Длительность, дней</span><input id="stayDays" type="number" min="1" max="90" step="1" aria-describedby="stayError" value="7"></label>
-              <label class="calc-field"><span class="calc-field__label">Запас на форс-мажор</span><select id="stayReserve"><option value="0">Без запаса</option><option value="5">5%</option><option value="10" selected>10% — рекомендуемый ориентир</option><option value="15">15%</option><option value="20">20%</option></select></label>
-              <label class="calc-field"><span class="calc-field__label">Кормлений в день</span><select id="stayMeals"><option value="1">1 кормление</option><option value="2" selected>2 кормления</option><option value="3">3 кормления</option><option value="4">4 кормления</option></select></label>
+              <label class="calc-field"><span class="calc-field__label">Суточная порция, г</span><input id="stayDaily" disabled type="text" inputmode="decimal" value="180" autocomplete="off" aria-describedby="stayDailyHint stayError"><small id="stayDailyHint">180 г — пример. Укажите привычную норму вашей собаки.</small></label>
+              <label class="calc-field"><span class="calc-field__label">Длительность, дней</span><input id="stayDays" disabled type="number" min="1" max="90" step="1" aria-describedby="stayError" value="7"></label>
+              <label class="calc-field"><span class="calc-field__label">Запас на форс-мажор</span><select id="stayReserve" disabled><option value="0">Без запаса</option><option value="5">5%</option><option value="10" selected>10% — рекомендуемый ориентир</option><option value="15">15%</option><option value="20">20%</option></select></label>
+              <label class="calc-field"><span class="calc-field__label">Кормлений в день</span><select id="stayMeals" disabled><option value="1">1 кормление</option><option value="2" selected>2 кормления</option><option value="3">3 кормления</option><option value="4">4 кормления</option></select></label>
               <p class="stay-calc-error" id="stayError" role="alert" hidden>Укажите суточную порцию от 1 до 10 000 г и срок передержки от 1 до 90 дней.</p>
             </div>
             <div class="stay-calc-result" aria-live="polite">
               <p class="stay-calc-result__label">Рекомендуемое количество</p>
-              <p class="stay-calc-result__value"><span id="stayTotal">1,39</span> <small>кг</small></p>
-              <p id="stayBreakdown">1,26 кг на срок + 10% запаса (126 г)</p>
-              <div class="stay-calc-result__meta"><span>За одно кормление</span><b id="stayPerMeal">90 г</b></div>
-              <button class="calc-btn calc-btn--primary" type="button" id="stayCopy">Скопировать расчёт</button>
+              <p class="stay-calc-result__value"><span id="stayTotal">—</span> <small id="stayUnit"></small></p>
+              <p id="stayBreakdown">Для расчёта необходим JavaScript. Если калькулятор не загрузился, обновите страницу.</p>
+              <div class="stay-calc-result__meta"><span>За одно кормление</span><b id="stayPerMeal">—</b></div>
+              <button class="calc-btn calc-btn--primary" type="button" id="stayCopy" disabled>Скопировать расчёт</button>
               <p class="stay-calc-copy-status" id="stayCopyStatus" role="status"></p>
             </div>
           </div>

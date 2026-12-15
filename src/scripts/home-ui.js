@@ -23,6 +23,9 @@ if(menuButton&&menu){
   document.addEventListener('click',event=>{
     if(menuButton.getAttribute('aria-expanded')==='true'&&header&&!header.contains(event.target))closeMenu();
   });
+  header?.addEventListener('focusout',event=>{
+    if(menuButton.getAttribute('aria-expanded')==='true'&&event.relatedTarget&&!header.contains(event.relatedTarget))closeMenu();
+  });
   const desktopQuery=window.matchMedia('(min-width: 769px)');
   const resetMenu=event=>{if(event.matches)closeMenu();};
   if(typeof desktopQuery.addEventListener==='function')desktopQuery.addEventListener('change',resetMenu);
@@ -108,5 +111,11 @@ if (reviewsMore) {
     extraReviews.forEach((review) => review.classList.toggle('is-open', open));
     reviewsMore.textContent = open ? 'Свернуть отзывы' : 'Показать все отзывы';
     reviewsMore.setAttribute('aria-expanded', String(open));
+    if (!open) {
+      const rect = reviewsMore.getBoundingClientRect();
+      if (rect.top < 0 || rect.bottom > window.innerHeight) {
+        reviewsMore.scrollIntoView({ behavior: 'instant', block: 'center' });
+      }
+    }
   });
 }

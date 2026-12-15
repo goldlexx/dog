@@ -111,6 +111,9 @@
     <header class="top">
         <div class="top__inner">
           <a href="/" class="top__logo">Алла <span>· ДачаДог</span></a>
+          <button class="top__menu-toggle" type="button" aria-controls="topNav" aria-expanded="false" aria-label="Открыть меню">
+            <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
+          </button>
           <nav class="top__nav" id="topNav" aria-label="Основная навигация">
             <a href="#about">Обо мне</a>
             <a href="#how">Как это работает</a>
@@ -121,9 +124,6 @@
             <a class="top__nav-cta" href="https://max.ru/u/f9LHodD0cOLl61p4OjHwQOiZ8z8u7mE36Y0h46WpyF7qdkXm_0lUcGy-Vmo" target="_blank" rel="noopener">Написать</a>
           </nav>
           <a class="top__cta" href="https://max.ru/u/f9LHodD0cOLl61p4OjHwQOiZ8z8u7mE36Y0h46WpyF7qdkXm_0lUcGy-Vmo" target="_blank" rel="noopener">Написать</a>
-          <button class="top__menu-toggle" type="button" aria-controls="topNav" aria-expanded="false" aria-label="Открыть меню">
-            <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
-          </button>
         </div>
     </header>
 
@@ -180,17 +180,18 @@
           <h2 class="sec__title">Четыре шага до спокойной поездки</h2>
           <div class="steps">
             <div class="step"><span class="step__n">1</span><h3>Заявка</h3><p>Напишите или позвоните, назовите даты и породу собаки.</p></div>
-            <div class="step"><span class="step__n">2</span><h3>Знакомство</h3><p>По желанию: встречаемся, я знакомлюсь с питомцем и обговариваем условия передержки.</p></div>
+            <div class="step"><span class="step__n">2</span><h3>Знакомство</h3><p>Если хотите, встретимся заранее. Я познакомлюсь с питомцем, а мы с вами обсудим условия передержки.</p></div>
             <div class="step"><span class="step__n">3</span><h3>Передержка</h3><p>Прогулки, уход по вашей инструкции, фото и видео каждый день.</p></div>
             <div class="step"><span class="step__n">4</span><h3>Возврат</h3><p>По окончании передержки привожу собаку в московскую квартиру, и вы её оттуда забираете.</p></div>
           </div>
           <div class="route">
-            <p class="route__title">Как проходит передача собаки</p>
+            <p class="route__title">Как проходит передача собаки для загородной передержки</p>
             <div class="route__steps">
               <div class="route__step"><span class="route__n">1</span><p>Вы привозите собаку к нам в Москву. Адрес сообщу при записи.</p></div>
               <div class="route__step"><span class="route__n">2</span><p>Я везу собаку на дачу недалеко от Покрова (Владимирская область) и присылаю фото и видео в течение дня.</p></div>
               <div class="route__step"><span class="route__n">3</span><p>Возвращаю собаку обратно к нам в Москву, там вы её забираете.</p></div>
             </div>
+            <p>Для передержки в московской квартире вы привозите и забираете собаку в районе Таганки. Точный адрес сообщу при записи.</p>
           </div>
           <div class="how__pics">
             <img src="<%=require('./img/how/suitcase.webp')%>" alt="Иллюстрация: чемодан, телефон с фото и собака" width="1400" height="781" loading="lazy">
@@ -209,7 +210,7 @@
                 <li>Прогулки и игры на участке или на улице</li>
                 <li>Уход по вашей инструкции: кормление, лекарства и уколы внутримышечно</li>
                 <li>Фото- и видеоотчёты каждый день</li>
-                <li>Перевозка на дачу и обратно: собаку привозите к нам в Москву, туда же её и вернём</li>
+                <li>Только для загородной передержки: перевозка на дачу и обратно включена. Собаку привозите к нам в Москву, туда же её и вернём</li>
               </ul>
             </div>
             <div class="price__card">
@@ -288,7 +289,7 @@
 <figure class="car__slide" data-crop-y="88"><img src="<%=require('./img/carousel/k-05.webp')%>" alt="Собака Герда на передержке за городом" loading="lazy" decoding="async" width="340" height="425"></figure>
 <figure class="car__slide" data-crop-y="80"><img src="<%=require('./img/carousel/k-06.webp')%>" alt="Собака Вилли на передержке за городом" loading="lazy" decoding="async" width="340" height="425"></figure>
 <figure class="car__slide" data-crop-y="96"><img src="<%=require('./img/carousel/k-07.webp')%>" alt="Собака Альф на передержке за городом" loading="lazy" decoding="async" width="340" height="425"></figure>
-<figure class="car__slide" data-crop-y="45"><img src="<%=require('./img/carousel/k-08.webp')%>" alt="Собака Джонник на передержке за городом" loading="lazy" decoding="async" width="340" height="425"></figure>
+<figure class="car__slide" data-crop-y="45"><img src="<%=require('./img/carousel/k-08.webp')%>" alt="Собака Джоник на передержке за городом" loading="lazy" decoding="async" width="340" height="425"></figure>
 <figure class="car__slide" data-crop-y="80"><img src="<%=require('./img/carousel/k-09.webp')%>" alt="Собака Темпо на передержке за городом" loading="lazy" decoding="async" width="340" height="425"></figure>
 <figure class="car__slide" data-crop-y="70"><img src="<%=require('./img/carousel/k-10.webp')%>" alt="Собака Осип на передержке за городом" loading="lazy" decoding="async" width="340" height="425"></figure>
 <figure class="car__slide" data-crop-y="85"><img src="<%=require('./img/carousel/k-11.webp')%>" alt="Собака Эмма на передержке за городом" loading="lazy" decoding="async" width="340" height="425"></figure>

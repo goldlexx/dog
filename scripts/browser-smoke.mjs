@@ -102,6 +102,17 @@ try{
   assert.equal(await evaluate("Array.from(document.scripts).filter(script=>script.src==='https://mc.yandex.ru/metrika/tag.js').length"),1,'Metrika must not be inserted more than once');
   const menu=await evaluate("(()=>{const b=document.querySelector('.top__menu-toggle'),n=document.getElementById('topNav');b.click();const opened=b.getAttribute('aria-expanded')==='true'&&n.classList.contains('is-open')&&getComputedStyle(n).display!=='none';document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));return {opened,closed:b.getAttribute('aria-expanded')==='false'&&!n.classList.contains('is-open')&&document.activeElement===b};})()");
   assert.ok(menu.opened&&menu.closed,'Mobile navigation open/close failed');
+  // A real Tab from the opened disclosure must reach its first link.
+  await evaluate("(()=>{const b=document.querySelector('.top__menu-toggle');b.focus();b.click();})()");
+  await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Tab',code:'Tab',windowsVirtualKeyCode:9});
+  await send('Input.dispatchKeyEvent',{type:'keyUp',key:'Tab',code:'Tab',windowsVirtualKeyCode:9});
+  assert.ok(await evaluate("document.activeElement===document.querySelector('#topNav a')"),'Tab must enter open mobile menu');
+  await evaluate("document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))");
+  await evaluate("document.getElementById('reviewsMore').click()");
+  await evaluate("document.getElementById('reviewsMore').scrollIntoView({behavior:'instant',block:'center'})");
+  await evaluate("document.getElementById('reviewsMore').click()");
+  await waitUntil(()=>evaluate("(()=>{const b=document.getElementById('reviewsMore'),r=b.getBoundingClientRect();return b.getAttribute('aria-expanded')==='false'&&r.top>=0&&r.bottom<=innerHeight;})()"),'reviews collapse keeps button visible');
+
   const calculatorMenuLink=await evaluate("(()=>{const b=document.querySelector('.top__menu-toggle');b.click();const a=document.querySelector('#topNav .top__nav-mobile');const result={visible:!!a&&a.getClientRects().length>0,label:a?.textContent.trim(),href:a?.getAttribute('href'),last:a?.nextElementSibling?.classList.contains('top__nav-cta')};b.click();return result;})()");
   assert.deepEqual(calculatorMenuLink,{visible:true,label:'Калькулятор корма',href:'/tools/food-calculator/',last:true},'Mobile calculator menu link missing or misplaced');
   const carousel=await evaluate("(()=>{const b=document.getElementById('carouselToggle');b.click();const paused=b.getAttribute('aria-pressed')==='true'&&b.textContent.trim()==='Продолжить';b.click();return {paused,resumed:b.getAttribute('aria-pressed')==='false'&&b.textContent.trim()==='Пауза'};})()");
@@ -156,6 +167,48 @@ try{
   const result=await evaluate("(()=>{const f=document.getElementById('calcForm'),w=document.getElementById('weight');w.value='10';w.dispatchEvent(new Event('input',{bubbles:true}));f.querySelector('[data-step=\"1\"] [data-next]').click();f.querySelector('[data-step=\"2\"] [data-back]').click();const focusReturned=document.activeElement===w;f.querySelector('[data-step=\"1\"] [data-next]').click();f.querySelector('[data-step=\"2\"] [data-next]').click();const k=document.getElementById('kcal');k.value='350';k.dispatchEvent(new Event('input',{bubbles:true}));f.requestSubmit();return {focusReturned,visible:!document.getElementById('result').hidden,grams:document.getElementById('resGrams').textContent,daily:document.getElementById('stayDaily').getAttribute('aria-describedby').includes('stayError'),days:document.getElementById('stayDays').getAttribute('aria-describedby').includes('stayError')};})()");
   assert.ok(result.focusReturned&&result.visible&&result.grams==='180','Calculator flow or result failed');
   assert.ok(result.daily&&result.days,'Stay calculator validation descriptions missing');
+
+  const setStay = (id,value)=>evaluate("(()=>{const e=document.getElementById("+JSON.stringify(id)+");e.value="+JSON.stringify(value)+";e.dispatchEvent(new Event('input',{bubbles:true}));})()");
+  const stayText = id=>evaluate("document.getElementById("+JSON.stringify(id)+").textContent");
+  await setStay('stayDaily','220');
+  await evaluate("(()=>{const f=document.getElementById('calcForm');f.weight.value='8,5';f.kcal.value='360';f.requestSubmit();})()");
+  assert.equal(await stayText('resGrams'),'155');
+  assert.equal(await evaluate("document.getElementById('stayDaily').value"),'220','Upper estimate must preserve manual portion');
+  assert.equal(await stayText('stayTotal'),'1,694');
+  await evaluate("document.getElementById('useCalculatedPortion').click()");
+  assert.equal(await evaluate("document.getElementById('stayDaily').value"),'155','Explicit transfer should apply estimated portion');
+  assert.equal(await stayText('stayTotal'),'1,194');
+  await evaluate("document.getElementById('resetCalc').click()");
+  assert.equal(await evaluate("document.getElementById('stayDaily').value"),'155','Reset upper calculator must not change independent stay form');
+  await setStay('stayDaily','101');
+  await setStay('stayDays','10');
+  await setStay('stayReserve','0');
+  await setStay('stayMeals','3');
+  assert.equal(await stayText('stayTotal'),'1,01');
+  assert.equal(await stayText('stayPerMeal'),'≈ 33,667 г');
+  await evaluate("Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:()=>Promise.reject(new Error('blocked'))}})");
+  await evaluate("document.getElementById('stayCopy').click()");
+  await waitUntil(async()=>Boolean(await stayText('stayCopyStatus')),'clipboard fallback');
+  await setStay('stayDays','1.5');
+  assert.equal(await stayText('stayCopyStatus'),'','Invalid input must clear previous copied text');
+  assert.ok((await stayText('stayError')).includes('целое число'));
+  await setStay('stayDaily','1');
+  await setStay('stayDays','1');
+  assert.equal(await stayText('stayTotal'),'1');
+  assert.equal(await stayText('stayUnit'),'г');
+  await evaluate("Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:()=>new Promise(resolve=>{window.finishCopy=resolve;})}})");
+  await evaluate("document.getElementById('stayCopy').click()");
+  await setStay('stayDaily','2');
+  await evaluate("window.finishCopy();true");
+  assert.equal(await stayText('stayCopyStatus'),'','Late clipboard completion must not show stale status');
+  const goals=await evaluate("(()=>{const a=document.querySelector('a[href*=\"max.ru\"]');a.addEventListener('click',e=>e.preventDefault(),{once:true});const count=()=>window.ym.a.filter(x=>x[1]==='reachGoal'&&x[2]==='click_max').length;const before=count();a.click();return count()-before;})()");
+  assert.equal(goals,1,'A MAX click must enqueue exactly one goal');
+  const calcBundle=await evaluate("Array.from(document.scripts).find(s=>/calculator\\.[a-f0-9]+\\.js/.test(s.src)).src");
+  await send('Network.setCacheDisabled',{cacheDisabled:true});
+  await send('Network.setBlockedURLs',{urls:['https://mc.yandex.ru/*','https://mc.yandex.com/*',calcBundle]});
+  await navigate('http://127.0.0.1:4173/tools/food-calculator/');
+  assert.ok(await evaluate("document.getElementById('stayDaily').disabled&&document.getElementById('stayCopy').disabled&&document.getElementById('stayTotal').textContent==='—'&&document.querySelector('#calcForm fieldset').disabled"),'Failed JS must not present usable forms or fake results');
+  console.log('Independent audit regression tests passed.');
   if(exceptions.length)throw new Error('Browser runtime exceptions: '+exceptions.join('; '));
   console.log('Browser smoke tests passed: mobile menu, carousel, back-to-top and calculator.');
 }finally{

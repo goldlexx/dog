@@ -168,8 +168,8 @@ form.addEventListener('submit', (e) => {
   const r = computeFood(weight, activity, kcal);
   reachGoal('calculator_result');
   document.getElementById('resGrams').textContent = r.grams;
-  stayDaily.value = r.grams;
-  updateStayEstimate();
+  calculatedPortion = r.grams;
+  useCalculatedPortion.textContent = `Подставить ${r.grams} г на передержку`;
   document.getElementById('resMeal').textContent = r.perMeal.toLocaleString('ru-RU', { maximumFractionDigits: 1 });
   document.getElementById('resKcal').textContent = r.mer;
   document.getElementById('resRer').textContent = r.rer;
@@ -207,12 +207,7 @@ document.getElementById('resetCalc').addEventListener('click', () => {
   document.getElementById('resKcal').textContent = '0';
   document.getElementById('resRer').textContent = '0';
   document.querySelector('.calc-grid').classList.remove('has-result');
-  stayDaily.value = '180';
-  stayDays.value = '7';
-  stayReserve.value = '10';
-  stayMeals.value = '2';
-  stayCopyStatus.textContent = '';
-  updateStayEstimate();
+  calculatedPortion = null;
   showStep(1, true);
   if (!window.matchMedia('(max-width: 1024px)').matches) scrollToCalculator();
 });
@@ -242,9 +237,16 @@ const stayBreakdown = document.getElementById('stayBreakdown');
 const stayPerMeal = document.getElementById('stayPerMeal');
 const stayCopy = document.getElementById('stayCopy');
 const stayCopyStatus = document.getElementById('stayCopyStatus');
+const stayUnit = document.getElementById('stayUnit');
+const stayDailyHint = document.getElementById('stayDailyHint');
+const useCalculatedPortion = document.getElementById('useCalculatedPortion');
+let calculatedPortion = null;
 let staySummary = '';
+let stayRevision = 0;
 
 function updateStayEstimate() {
+  stayRevision++;
+  stayCopyStatus.textContent = '';
   const daily = parseDecimal(stayDaily.value);
   const days = Number(stayDays.value);
   const reserve = Number(stayReserve.value);
@@ -253,11 +255,16 @@ function updateStayEstimate() {
   const validDaily = Number.isFinite(daily) && daily >= 1 && daily <= 10000;
   const validDays = Number.isInteger(days) && days >= 1 && days <= 90;
   stayError.hidden = valid;
+  stayError.textContent = [
+    !validDaily ? 'Суточная порция: от 1 до 10 000 г.' : '',
+    !validDays ? 'Срок: целое число от 1 до 90 дней.' : ''
+  ].filter(Boolean).join(' ');
   stayDaily.setAttribute('aria-invalid', String(!validDaily));
   stayDays.setAttribute('aria-invalid', String(!validDays));
   stayCopy.disabled = !valid;
   if (!valid) {
     stayTotal.textContent = '—';
+    stayUnit.textContent = '';
     stayBreakdown.textContent = 'Проверьте суточную порцию и срок передержки.';
     stayPerMeal.textContent = '—';
     staySummary = '';
@@ -265,34 +272,45 @@ function updateStayEstimate() {
   }
   const estimate = calculateStayFood(daily, days, reserve, meals);
   const { base, extra, total, perMeal } = estimate;
-  const fmt = (n) => Math.round(n).toLocaleString('ru-RU');
-  const fmtDaily = (n) => n.toLocaleString('ru-RU', { maximumFractionDigits: 1 });
-  stayTotal.textContent = (total / 1000).toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const baseKg = (base / 1000).toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const fmt = (n) => n.toLocaleString('ru-RU', { maximumFractionDigits: 3 });
+  const mass = (n) => n < 1000 ? fmt(n) + ' г' : fmt(n / 1000) + ' кг';
+  const portion = (Number.isInteger(perMeal) ? '' : '≈ ') + fmt(perMeal) + ' г';
+  stayTotal.textContent = fmt(total < 1000 ? total : total / 1000);
+  stayUnit.textContent = total < 1000 ? 'г' : 'кг';
   stayBreakdown.textContent = reserve > 0
-    ? `${baseKg} кг на основной срок + ${reserve}% запаса (${fmt(extra)} г)`
-    : `${baseKg} кг ровно на ${days} дн., без запаса`;
-  stayPerMeal.textContent = `${fmt(perMeal)} г`;
-  staySummary = `Корм на передержку: ${fmtDaily(daily)} г в сутки × ${days} дн. = ${fmt(base)} г; запас ${reserve}% — ${fmt(extra)} г; всего ${fmt(total)} г (${(total / 1000).toLocaleString('ru-RU', { maximumFractionDigits: 2 })} кг). ${fmt(perMeal)} г за кормление при ${meals} кормлениях в день.`;
-  stayCopyStatus.textContent = '';
+    ? `${mass(base)} на основной срок + ${reserve}% запаса (${fmt(extra)} г)`
+    : `${mass(base)} ровно на ${days} дн., без запаса`;
+  stayPerMeal.textContent = portion;
+  staySummary = `Корм на передержку: ${fmt(daily)} г в сутки × ${days} дн. = ${fmt(base)} г; запас ${reserve}% — ${fmt(extra)} г; всего ${fmt(total)} г. ${portion} за кормление при ${meals} кормлениях в день.`;
 }
 [stayDaily, stayDays, stayReserve, stayMeals].forEach((field) => {
   field.addEventListener('input', updateStayEstimate);
   field.addEventListener('change', updateStayEstimate);
 });
+stayDaily.addEventListener('input', () => {
+  stayDailyHint.textContent = 'Используйте норму, которую ест ваша собака.';
+});
+useCalculatedPortion.addEventListener('click', () => {
+  if (calculatedPortion === null || result.hidden) return;
+  stayDaily.value = String(calculatedPortion);
+  stayDailyHint.textContent = 'Подставлен ориентир из верхнего расчёта. При необходимости измените его.';
+  updateStayEstimate();
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.getElementById('stay-calculator').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+});
 stayCopy.addEventListener('click', async () => {
   if (!staySummary) return;
+  const summary = staySummary;
+  const revision = stayRevision;
   try {
-    await navigator.clipboard.writeText(staySummary);
-    stayCopyStatus.textContent = 'Расчёт скопирован.';
+    await navigator.clipboard.writeText(summary);
+    if (revision === stayRevision) stayCopyStatus.textContent = 'Расчёт скопирован.';
   } catch (err) {
-    stayCopyStatus.textContent = staySummary;
+    if (revision === stayRevision) stayCopyStatus.textContent = summary;
   }
 });
+// Enable the forms only after the calculation handlers have been installed.
 updateStayEstimate();
-
-
-// Track MAX contact clicks on the calculator page; analytics is optional.
-document.querySelectorAll('a[href*="max.ru"]').forEach((link) => {
-  link.addEventListener('click', () => reachGoal('click_max'));
-});
+[stayDaily, stayDays, stayReserve, stayMeals].forEach(field => { field.disabled = false; });
+steps.forEach(step => { step.disabled = false; });
+document.getElementById('calcUnavailable').hidden = true;
